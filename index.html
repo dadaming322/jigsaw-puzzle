@@ -1,0 +1,2230 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>조각조각 직소퍼즐</title>
+<meta name="theme-color" content="#4c3422">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="직소퍼즐">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/*
+  디자인 구상 (own-look):
+  1) 거실의 호두나무 테두리와 세이지 그린 펠트 퍼즐 매트 (차분하고 눈이 편한 나무·펠트 질감)
+  2) 박물관 도록 스타일의 블랙 캔버스 (어두운 프레임 위 명화 대비 강조)
+  3) 봄날 피크닉 테이블의 린넨 보드 (밝고 산뜻한 크림·하늘색)
+
+  선택: 1) 호두나무 테두리와 세이지 그린 펠트 퍼즐 매트
+  - 아버님께서 광고 없이 오래 보셔도 눈이 편안하고, 밝은 풍경 사진과 직소 조각이 가장 또렷하게 돋보이는 실제 퍼즐판 색감.
+  - 라이트 모드: 세이지 펠트(#d7dfd2) 바탕, 호두나무 테두리(#6a4b34), 따뜻한 아이보리 조작부(#faf6ee), 짙은 먹색 글씨(#202620)
+  - 다크 모드: 깊은 소나무 펠트(#1a231e) 바탕, 짙은 에스프레소 나무 테두리(#4a3525), 어두운 원목 패널(#253029), 밝은 크림 글씨(#f2ede2)
+*/
+
+:root {
+  --felt: #d7dfd2;
+  --felt-deep: #c4cfbd;
+  --felt-dot: rgba(45, 62, 46, 0.06);
+  --wood: #6a4b34;
+  --wood-dark: #4c3422;
+  --wood-light: #8d6748;
+  --panel: #faf6ee;
+  --panel-alt: #f0e9db;
+  --line: rgba(76, 52, 34, 0.16);
+  --ink: #202620;
+  --ink-soft: #4e594f;
+  --accent: #b85c2d;
+  --accent-press: #964922;
+  --accent-ink: #ffffff;
+  --good: #2d6f4e;
+  --good-bg: #e2f1e8;
+  --badge-easy: #2f7d4a;
+  --badge-easy-bg: #e0f2e6;
+  --badge-mid: #b36b12;
+  --badge-mid-bg: #faecd6;
+  --badge-hard: #a83232;
+  --badge-hard-bg: #f9e1e1;
+  --shadow: 0 6px 20px rgba(32, 38, 32, 0.12);
+  --shadow-strong: 0 12px 32px rgba(20, 26, 20, 0.22);
+  --radius: 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --felt: #1a231e;
+    --felt-deep: #131a16;
+    --felt-dot: rgba(255, 255, 255, 0.035);
+    --wood: #5d412d;
+    --wood-dark: #3a271a;
+    --wood-light: #7c593e;
+    --panel: #242e28;
+    --panel-alt: #2e3a32;
+    --line: rgba(242, 237, 226, 0.14);
+    --ink: #f2ede2;
+    --ink-soft: #b9c4b9;
+    --accent: #d97a48;
+    --accent-press: #bd6333;
+    --accent-ink: #1a1410;
+    --good: #6ec696;
+    --good-bg: rgba(110, 198, 150, 0.16);
+    --badge-easy: #7ed89c;
+    --badge-easy-bg: rgba(126, 216, 156, 0.16);
+    --badge-mid: #f5be6b;
+    --badge-mid-bg: rgba(245, 190, 107, 0.16);
+    --badge-hard: #f29191;
+    --badge-hard-bg: rgba(242, 145, 145, 0.16);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-strong: 0 16px 38px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--felt);
+  background-image:
+    radial-gradient(var(--felt-dot) 1px, transparent 1px),
+    radial-gradient(var(--felt-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  line-height: 1.45;
+  overscroll-behavior: none;
+}
+
+body.playing {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.app-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+body.playing .app-shell {
+  height: 100dvh;
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Header */
+.topbar {
+  padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--wood);
+  border: 2px solid var(--wood-light);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+}
+
+.brand-mark svg {
+  width: 24px;
+  height: 24px;
+  fill: #f7efe2;
+}
+
+.brand-title {
+  margin: 0;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.brand-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.adfree-pill {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--good-bg);
+  color: var(--good);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--good) 28%, transparent);
+}
+
+/* Views */
+.view {
+  display: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.view.active {
+  display: block;
+}
+
+#view-play.active {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100dvh;
+}
+
+/* Gallery */
+.gallery-wrap {
+  padding: 6px 16px 24px;
+}
+
+.resume-banner {
+  display: none;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 2px solid var(--wood);
+  box-shadow: var(--shadow);
+  align-items: center;
+  gap: 12px;
+}
+
+.resume-banner.show {
+  display: flex;
+}
+
+.resume-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.resume-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.resume-info strong {
+  display: block;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resume-info span {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.section-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 4px 2px 12px;
+  gap: 8px;
+}
+
+.section-title {
+  margin: 0;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.section-hint {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.puzzle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .puzzle-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+.puzzle-card {
+  appearance: none;
+  border: 2px solid var(--wood);
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  box-shadow: var(--shadow);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.puzzle-card:active {
+  transform: scale(0.975);
+}
+
+.puzzle-photo-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--felt-deep);
+}
+
+.puzzle-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cleared-stamp {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(24, 58, 40, 0.88);
+  color: #f4fff7;
+  font-size: 12px;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+
+.puzzle-meta {
+  padding: 11px 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.puzzle-name {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.puzzle-cat {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.puzzle-bests {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.mini-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.mini-pill.easy { background: var(--badge-easy-bg); color: var(--badge-easy); }
+.mini-pill.mid { background: var(--badge-mid-bg); color: var(--badge-mid); }
+.mini-pill.hard { background: var(--badge-hard-bg); color: var(--badge-hard); }
+
+/* Records View */
+.records-wrap {
+  padding: 6px 16px 24px;
+}
+
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  padding: 12px 10px;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.stat-value {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--wood);
+  line-height: 1.25;
+}
+
+@media (prefers-color-scheme: dark) {
+  .stat-value { color: #e8cfa9; }
+}
+
+.stat-label {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  min-width: 0;
+  padding-bottom: 2px;
+}
+
+.filter-btn {
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filter-btn.active {
+  background: var(--wood);
+  color: #faf6ee;
+  border-color: var(--wood);
+}
+
+.records-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .records-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.record-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 2px solid var(--wood);
+  box-shadow: var(--shadow);
+}
+
+.record-thumb {
+  width: 76px;
+  height: 76px;
+  border-radius: 11px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+
+.record-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-title {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 18px;
+  margin: 0 0 4px;
+  line-height: 1.2;
+}
+
+.record-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.record-time {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.record-date {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.btn {
+  appearance: none;
+  border: none;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, background-color 0.14s ease;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:active {
+  background: var(--accent-press);
+}
+
+.btn-wood {
+  background: var(--wood);
+  color: #faf6ee;
+}
+
+.btn-ghost {
+  background: var(--panel-alt);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+
+.btn-small {
+  min-height: 44px;
+  padding: 0 13px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 44px 20px;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 2px dashed var(--line);
+  color: var(--ink-soft);
+}
+
+.empty-state strong {
+  display: block;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 20px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.empty-state .btn {
+  margin-top: 16px;
+}
+
+/* Bottom Tab Bar */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--wood-dark);
+  border-top: 2px solid var(--wood-light);
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+body.playing .bottom-nav {
+  display: none;
+}
+
+.nav-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(250, 246, 238, 0.72);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 48px;
+  min-width: 124px;
+  padding: 0 18px;
+  border-radius: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nav-btn.active {
+  background: rgba(250, 246, 238, 0.16);
+  color: #fffdf8;
+}
+
+.nav-btn svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Play Screen */
+.play-header {
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--wood-dark);
+  color: #faf6ee;
+  border-bottom: 2px solid var(--wood-light);
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  appearance: none;
+  border: 1.5px solid rgba(250, 246, 238, 0.25);
+  background: rgba(250, 246, 238, 0.1);
+  color: #faf6ee;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+.play-hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-pill {
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fffaf0;
+  white-space: nowrap;
+}
+
+.play-tools {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  min-width: 0;
+  flex-shrink: 0;
+  justify-content: flex-start;
+  background: var(--panel);
+  border-bottom: 1.5px solid var(--line);
+}
+
+@media (min-width: 600px) {
+  .play-tools {
+    justify-content: center;
+  }
+}
+
+.tool-btn {
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--panel-alt);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tool-btn.active {
+  background: var(--wood);
+  color: #faf6ee;
+  border-color: var(--wood);
+}
+
+.board-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  position: relative;
+}
+
+.board-frame {
+  position: relative;
+  border-radius: 14px;
+  padding: 8px;
+  background: var(--wood);
+  border: 2px solid var(--wood-light);
+  box-shadow: var(--shadow-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#boardCanvas {
+  display: block;
+  border-radius: 6px;
+  background: var(--felt-deep);
+  touch-action: none;
+}
+
+.tray-section {
+  flex-shrink: 0;
+  background: var(--panel);
+  border-top: 3px solid var(--wood);
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.tray-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 6px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.tray-scroll {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 4px 6px;
+  min-height: 98px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tray-item {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  background: var(--felt);
+  border: 2px solid transparent;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: pan-x;
+  position: relative;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.tray-item.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--felt));
+  transform: translateY(-3px);
+}
+
+.tray-item canvas {
+  display: block;
+  pointer-events: none;
+}
+
+.tray-empty {
+  width: 100%;
+  text-align: center;
+  color: var(--good);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 20px 0;
+}
+
+/* Floating Drag Canvas */
+#dragCanvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 80;
+  display: none;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.36));
+}
+
+/* Modals / Sheets */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(15, 20, 16, 0.62);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--panel);
+  color: var(--ink);
+  border: 3px solid var(--wood);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: var(--shadow-strong);
+  text-align: center;
+}
+
+.modal-title {
+  margin: 0 0 6px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.modal-sub {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+
+.modal-img {
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid var(--wood);
+  margin: 0 auto 14px;
+  display: block;
+}
+
+.diff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 12px;
+}
+
+.diff-btn {
+  appearance: none;
+  border: 2px solid var(--line);
+  background: var(--panel-alt);
+  color: var(--ink);
+  border-radius: 15px;
+  min-height: 60px;
+  padding: 10px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.1s ease, border-color 0.12s ease;
+}
+
+.diff-btn:active {
+  transform: scale(0.98);
+}
+
+.diff-btn strong {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  display: block;
+}
+
+.diff-btn small {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.diff-best {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+
+.diff-btn.easy { border-color: color-mix(in srgb, var(--badge-easy) 45%, transparent); }
+.diff-btn.easy .diff-best { background: var(--badge-easy-bg); color: var(--badge-easy); }
+.diff-btn.mid { border-color: color-mix(in srgb, var(--badge-mid) 45%, transparent); }
+.diff-btn.mid .diff-best { background: var(--badge-mid-bg); color: var(--badge-mid); }
+.diff-btn.hard { border-color: color-mix(in srgb, var(--badge-hard) 45%, transparent); }
+.diff-btn.hard .diff-best { background: var(--badge-hard-bg); color: var(--badge-hard); }
+
+.new-record-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--badge-mid-bg);
+  color: var(--badge-mid);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.win-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+
+.win-stat {
+  background: var(--panel-alt);
+  border-radius: 13px;
+  padding: 10px;
+  border: 1px solid var(--line);
+}
+
+.win-stat span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.win-stat strong {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.modal-actions .btn {
+  flex: 1;
+  min-width: 110px;
+}
+
+/* Preview Fullscreen */
+.preview-img {
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid var(--wood);
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.snap-toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: rgba(29, 76, 52, 0.94);
+  color: #f4fff7;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 90;
+}
+
+.snap-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Main Header (shown on Gallery & Records) -->
+  <header class="topbar" id="mainHeader">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M10.5 3a2 2 0 1 1 3 1.73V6h4.5a1 1 0 0 1 1 1v4.5h-1.27a2 2 0 1 0 0 3H19V19a1 1 0 0 1-1 1h-4.5v-1.27a2 2 0 1 0-3 0V20H6a1 1 0 0 1-1-1v-4.5h1.27a2 2 0 1 0 0-3H5V7a1 1 0 0 1 1-1h4.5V4.73A2 2 0 0 1 10.5 3z"/></svg>
+      </div>
+      <div>
+        <h1 class="brand-title">조각조각 직소퍼즐</h1>
+        <p class="brand-sub">눈이 편한 나무 테이블 · 기록 자동 저장</p>
+      </div>
+    </div>
+    <div class="adfree-pill">광고 없음</div>
+  </header>
+
+  <!-- Gallery View -->
+  <main class="view active" id="view-gallery">
+    <div class="gallery-wrap">
+      <div class="resume-banner" id="resumeBanner">
+        <img class="resume-thumb" id="resumeThumb" alt="">
+        <div class="resume-info">
+          <strong id="resumeTitle">진행 중인 퍼즐</strong>
+          <span id="resumeMeta">이어서 맞추기</span>
+        </div>
+        <button class="btn btn-primary btn-small" id="resumeBtn">이어하기</button>
+      </div>
+
+      <div class="section-row">
+        <h2 class="section-title">퍼즐 고르기</h2>
+        <span class="section-hint">그림을 누르면 난이도를 골라요</span>
+      </div>
+      <div class="puzzle-grid" id="puzzleGrid"></div>
+    </div>
+  </main>
+
+  <!-- Records View -->
+  <main class="view" id="view-records">
+    <div class="records-wrap">
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-value" id="statUnique">0/6</div>
+          <div class="stat-label">완성한 그림</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statTotal">0회</div>
+          <div class="stat-label">총 완료</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statFastest">--:--</div>
+          <div class="stat-label">최단 기록</div>
+        </div>
+      </div>
+
+      <div class="filter-row" id="recordFilters">
+        <button class="filter-btn active" data-filter="all">전체</button>
+        <button class="filter-btn" data-filter="easy">하 (9조각)</button>
+        <button class="filter-btn" data-filter="mid">중 (16조각)</button>
+        <button class="filter-btn" data-filter="hard">상 (36조각)</button>
+      </div>
+
+      <div class="records-list" id="recordsList"></div>
+    </div>
+  </main>
+
+  <!-- Play View -->
+  <main class="view" id="view-play">
+    <div class="play-header">
+      <button class="icon-btn" id="backToListBtn" aria-label="목록으로">← 목록</button>
+      <div class="play-hud">
+        <div class="hud-pill" id="hudProgress">0/9</div>
+        <div class="hud-pill" id="hudTimer">00:00</div>
+      </div>
+      <button class="icon-btn" id="pauseBtn" aria-label="일시정지">잠깐</button>
+    </div>
+
+    <div class="play-tools">
+      <button class="tool-btn" id="toggleHintBtn">밑그림 보기</button>
+      <button class="tool-btn" id="previewBtn">원본 사진</button>
+      <button class="tool-btn" id="edgeOnlyBtn">테두리 조각만</button>
+      <button class="tool-btn active" id="soundBtn">소리 켜짐</button>
+      <button class="tool-btn" id="restartBtn">처음부터</button>
+    </div>
+
+    <div class="board-stage" id="boardStage">
+      <div class="board-frame">
+        <canvas id="boardCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="tray-section">
+      <div class="tray-bar">
+        <span id="trayHint">조각을 위로 끌거나, 누른 뒤 빈칸을 누르세요</span>
+        <span id="trayCount">남은 조각 9</span>
+      </div>
+      <div class="tray-scroll" id="trayScroll"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" aria-label="메뉴">
+  <button class="nav-btn active" data-tab="gallery" id="tabGallery">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    퍼즐 고르기
+  </button>
+  <button class="nav-btn" data-tab="records" id="tabRecords">
+    <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+    완료 기록
+  </button>
+</nav>
+
+<canvas id="dragCanvas"></canvas>
+<div class="snap-toast" id="snapToast">딱 맞았어요!</div>
+
+<!-- Difficulty Modal -->
+<div class="modal-backdrop" id="diffModal">
+  <div class="modal-card">
+    <img class="modal-img" id="diffImg" alt="">
+    <h3 class="modal-title" id="diffTitle">퍼즐 이름</h3>
+    <p class="modal-sub">원하시는 난이도를 골라 시작하세요</p>
+    <div class="diff-list" id="diffList"></div>
+    <button class="btn btn-ghost" style="width:100%;" id="diffCloseBtn">닫기</button>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal-card">
+    <h3 class="modal-title" id="previewTitle">원본 사진</h3>
+    <img class="preview-img" id="previewImg" alt="">
+    <button class="btn btn-wood" style="width:100%;" id="previewCloseBtn">계속 맞추기</button>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="pauseModal">
+  <div class="modal-card">
+    <h3 class="modal-title">잠시 쉬는 중</h3>
+    <p class="modal-sub">타이머를 멈춰 두었어요. 편하실 때 이어서 하세요.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="pauseListBtn">목록으로</button>
+      <button class="btn btn-primary" id="pauseResumeBtn">계속하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Restart Modal -->
+<div class="modal-backdrop" id="restartModal">
+  <div class="modal-card">
+    <h3 class="modal-title">처음부터 다시 맞출까요?</h3>
+    <p class="modal-sub">지금까지 맞춘 조각과 시간이 초기화돼요.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="restartCancelBtn">계속 맞추기</button>
+      <button class="btn btn-primary" id="restartConfirmBtn">처음부터</button>
+    </div>
+  </div>
+</div>
+
+<!-- Win Modal -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal-card">
+    <div class="new-record-badge" id="newRecordBadge" style="display:none;">새 최고 기록!</div>
+    <h3 class="modal-title">완성했어요!</h3>
+    <p class="modal-sub" id="winSubtitle">멋진 그림이 완성됐어요.</p>
+    <img class="modal-img" id="winImg" alt="">
+    <div class="win-stats">
+      <div class="win-stat">
+        <span>난이도</span>
+        <strong id="winDiff">하 · 9조각</strong>
+      </div>
+      <div class="win-stat">
+        <span>걸린 시간</span>
+        <strong id="winTime">00:00</strong>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="winRecordsBtn">기록 보기</button>
+      <button class="btn btn-wood" id="winRetryBtn">다시 도전</button>
+      <button class="btn btn-primary" id="winGalleryBtn">다른 퍼즐</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PUZZLES = [
+    { id: 'alpine-lake', title: '알프스 호수와 나룻배', category: '자연 풍경', src: 'images/alpine-lake.jpg' },
+    { id: 'autumn-hanok', title: '가을 단풍 한옥마을', category: '전통 풍경', src: 'images/autumn-hanok.jpg' },
+    { id: 'coastal-lighthouse', title: '노을빛 바닷가 등대', category: '바다 풍경', src: 'images/coastal-lighthouse.jpg' },
+    { id: 'tulip-windmill', title: '튤립 꽃밭과 풍차', category: '꽃과 정원', src: 'images/tulip-windmill.jpg' },
+    { id: 'harbor-town', title: '햇살 가득 항구마을', category: '여행 풍경', src: 'images/harbor-town.jpg' },
+    { id: 'lily-pond', title: '수련 연못의 나무다리', category: '명화 느낌', src: 'images/lily-pond.jpg' },
+  ];
+
+  const DIFFS = {
+    easy: { key: 'easy', label: '하', name: '하 · 쉬움', grid: 3, count: 9 },
+    mid:  { key: 'mid',  label: '중', name: '중 · 보통', grid: 4, count: 16 },
+    hard: { key: 'hard', label: '상', name: '상 · 어려움', grid: 6, count: 36 },
+  };
+
+  const REC_PREFIX = 'jigsaw_rec_';
+  const SAVE_KEY = 'jigsaw_in_progress';
+  const PREF_SOUND = 'jigsaw_pref_sound';
+  const PREF_HINT = 'jigsaw_pref_hint';
+
+  // State
+  let currentTab = 'gallery';
+  let recordFilter = 'all';
+  let activePuzzle = null;
+  let activeDiff = null;
+  let activeImg = null;
+  let edgeShapes = null; // { h: [row][col], v: [row][col] }
+  let pieces = []; // { index, r, c, placed, isEdge, trayOrder }
+  let selectedIndex = null;
+  let showHint = readPref(PREF_HINT, true);
+  let soundOn = readPref(PREF_SOUND, true);
+  let edgeOnly = false;
+  let elapsedSec = 0;
+  let timerId = null;
+  let paused = false;
+  let boardSize = 320;
+  let cellSize = 80;
+  let padSize = 20;
+  let dragState = null;
+  let audioCtx = null;
+
+  // Elements
+  const mainHeader = document.getElementById('mainHeader');
+  const viewGallery = document.getElementById('view-gallery');
+  const viewRecords = document.getElementById('view-records');
+  const viewPlay = document.getElementById('view-play');
+  const tabGallery = document.getElementById('tabGallery');
+  const tabRecords = document.getElementById('tabRecords');
+  const puzzleGrid = document.getElementById('puzzleGrid');
+  const recordsList = document.getElementById('recordsList');
+  const resumeBanner = document.getElementById('resumeBanner');
+  const boardCanvas = document.getElementById('boardCanvas');
+  const bCtx = boardCanvas.getContext('2d');
+  const dragCanvas = document.getElementById('dragCanvas');
+  const dCtx = dragCanvas.getContext('2d');
+  const trayScroll = document.getElementById('trayScroll');
+  const hudProgress = document.getElementById('hudProgress');
+  const hudTimer = document.getElementById('hudTimer');
+  const trayCount = document.getElementById('trayCount');
+  const snapToast = document.getElementById('snapToast');
+
+  function readPref(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      if (v === null) return fallback;
+      return v === '1';
+    } catch { return fallback; }
+  }
+
+  function writePref(key, val) {
+    try { localStorage.setItem(key, val ? '1' : '0'); } catch {}
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function getRecords() {
+    const out = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(REC_PREFIX)) continue;
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.puzzleId && DIFFS[item.diff] && typeof item.seconds === 'number') {
+            out.push(item);
+          }
+        } catch {}
+      }
+    } catch {}
+    out.sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
+    return out;
+  }
+
+  function saveRecord(puzzleId, diffKey, seconds) {
+    const ts = Date.now();
+    const key = `${REC_PREFIX}${puzzleId}_${diffKey}_${ts}`;
+    const payload = {
+      puzzleId,
+      diff: diffKey,
+      seconds: Math.max(1, Math.round(seconds)),
+      completedAt: new Date(ts).toISOString(),
+    };
+    try {
+      localStorage.setItem(key, JSON.stringify(payload));
+    } catch {}
+    return payload;
+  }
+
+  function getBestTime(puzzleId, diffKey, records) {
+    let best = null;
+    for (const r of records) {
+      if (r.puzzleId === puzzleId && r.diff === diffKey) {
+        if (best === null || r.seconds < best) best = r.seconds;
+      }
+    }
+    return best;
+  }
+
+  function getSavedProgress() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.puzzleId || !DIFFS[obj.diff]) return null;
+      const p = PUZZLES.find(x => x.id === obj.puzzleId);
+      if (!p) return null;
+      return obj;
+    } catch { return null; }
+  }
+
+  function saveProgress() {
+    if (!activePuzzle || !activeDiff) return;
+    const placedIndices = pieces.filter(p => p.placed).map(p => p.index);
+    if (placedIndices.length === activeDiff.count) return;
+    const payload = {
+      puzzleId: activePuzzle.id,
+      diff: activeDiff.key,
+      elapsedSec,
+      placedIndices,
+      edgeShapes,
+      trayOrder: pieces.map(p => p.index),
+      updatedAt: new Date().toISOString(),
+    };
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(payload)); } catch {}
+  }
+
+  function clearProgress() {
+    try { localStorage.removeItem(SAVE_KEY); } catch {}
+  }
+
+  // Audio (safe for older iOS WebViews without AudioContext)
+  function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+    if (!soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch {}
+  }
+
+  function playSnapSound() {
+    playTone(520, 0.09, 'triangle', 0.11, 0);
+    playTone(780, 0.11, 'sine', 0.07, 0.04);
+  }
+
+  function playWinSound() {
+    playTone(523.25, 0.18, 'triangle', 0.1, 0);
+    playTone(659.25, 0.18, 'triangle', 0.1, 0.12);
+    playTone(783.99, 0.22, 'triangle', 0.1, 0.24);
+    playTone(1046.5, 0.42, 'sine', 0.12, 0.36);
+  }
+
+  function showToast(msg) {
+    snapToast.textContent = msg;
+    snapToast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => snapToast.classList.remove('show'), 950);
+  }
+
+  // Navigation
+  function switchTab(tab) {
+    currentTab = tab;
+    stopTimer();
+    document.body.classList.remove('playing');
+    mainHeader.style.display = '';
+    viewGallery.classList.toggle('active', tab === 'gallery');
+    viewRecords.classList.toggle('active', tab === 'records');
+    viewPlay.classList.remove('active');
+    tabGallery.classList.toggle('active', tab === 'gallery');
+    tabRecords.classList.toggle('active', tab === 'records');
+    if (tab === 'gallery') renderGallery();
+    if (tab === 'records') renderRecords();
+  }
+
+  tabGallery.addEventListener('click', () => switchTab('gallery'));
+  tabRecords.addEventListener('click', () => switchTab('records'));
+
+  // Render Gallery
+  function renderGallery() {
+    const records = getRecords();
+    const saved = getSavedProgress();
+    if (saved) {
+      const p = PUZZLES.find(x => x.id === saved.puzzleId);
+      const d = DIFFS[saved.diff];
+      document.getElementById('resumeThumb').src = p.src;
+      document.getElementById('resumeTitle').textContent = p.title;
+      document.getElementById('resumeMeta').textContent = `${d.label} (${d.count}조각) · ${saved.placedIndices.length}/${d.count} 완료 · ${formatTime(saved.elapsedSec)}`;
+      resumeBanner.classList.add('show');
+    } else {
+      resumeBanner.classList.remove('show');
+    }
+
+    puzzleGrid.innerHTML = '';
+    for (const p of PUZZLES) {
+      const bestEasy = getBestTime(p.id, 'easy', records);
+      const bestMid = getBestTime(p.id, 'mid', records);
+      const bestHard = getBestTime(p.id, 'hard', records);
+      const anyDone = bestEasy !== null || bestMid !== null || bestHard !== null;
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'puzzle-card';
+
+      const photoBox = document.createElement('div');
+      photoBox.className = 'puzzle-photo-box';
+      const img = document.createElement('img');
+      img.src = p.src;
+      img.alt = p.title;
+      img.loading = 'lazy';
+      photoBox.appendChild(img);
+      if (anyDone) {
+        const stamp = document.createElement('span');
+        stamp.className = 'cleared-stamp';
+        stamp.textContent = '완성함';
+        photoBox.appendChild(stamp);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'puzzle-meta';
+      const nameEl = document.createElement('div');
+      nameEl.className = 'puzzle-name';
+      nameEl.textContent = p.title;
+      const catEl = document.createElement('div');
+      catEl.className = 'puzzle-cat';
+      catEl.textContent = p.category;
+      meta.appendChild(nameEl);
+      meta.appendChild(catEl);
+
+      if (anyDone) {
+        const bests = document.createElement('div');
+        bests.className = 'puzzle-bests';
+        if (bestEasy !== null) {
+          const s = document.createElement('span');
+          s.className = 'mini-pill easy';
+          s.textContent = `하 ${formatTime(bestEasy)}`;
+          bests.appendChild(s);
+        }
+        if (bestMid !== null) {
+          const s = document.createElement('span');
+          s.className = 'mini-pill mid';
+          s.textContent = `중 ${formatTime(bestMid)}`;
+          bests.appendChild(s);
+        }
+        if (bestHard !== null) {
+          const s = document.createElement('span');
+          s.className = 'mini-pill hard';
+          s.textContent = `상 ${formatTime(bestHard)}`;
+          bests.appendChild(s);
+        }
+        meta.appendChild(bests);
+      }
+
+      card.appendChild(photoBox);
+      card.appendChild(meta);
+      card.addEventListener('click', () => openDiffModal(p));
+      puzzleGrid.appendChild(card);
+    }
+  }
+
+  document.getElementById('resumeBtn').addEventListener('click', () => {
+    const saved = getSavedProgress();
+    if (!saved) return;
+    const p = PUZZLES.find(x => x.id === saved.puzzleId);
+    startGame(p, saved.diff, saved);
+  });
+
+  // Render Records
+  function renderRecords() {
+    const allRecords = getRecords();
+    const uniqueIds = new Set(allRecords.map(r => r.puzzleId));
+    document.getElementById('statUnique').textContent = `${uniqueIds.size}/${PUZZLES.length}`;
+    document.getElementById('statTotal').textContent = `${allRecords.length}회`;
+    if (allRecords.length > 0) {
+      const fastest = Math.min(...allRecords.map(r => r.seconds));
+      document.getElementById('statFastest').textContent = formatTime(fastest);
+    } else {
+      document.getElementById('statFastest').textContent = '--:--';
+    }
+
+    const filtered = recordFilter === 'all'
+      ? allRecords
+      : allRecords.filter(r => r.diff === recordFilter);
+
+    recordsList.innerHTML = '';
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      const strong = document.createElement('strong');
+      strong.textContent = allRecords.length === 0
+        ? '아직 완성한 퍼즐이 없어요'
+        : '해당 난이도 기록이 아직 없어요';
+      const p = document.createElement('p');
+      p.textContent = '퍼즐을 완성하면 그림과 시간이 여기에 차곡차곡 저장돼요.';
+      p.style.margin = '0';
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '퍼즐 맞추러 가기';
+      btn.addEventListener('click', () => switchTab('gallery'));
+      empty.appendChild(strong);
+      empty.appendChild(p);
+      empty.appendChild(btn);
+      recordsList.appendChild(empty);
+      return;
+    }
+
+    for (const r of filtered) {
+      const puzzle = PUZZLES.find(x => x.id === r.puzzleId);
+      const diff = DIFFS[r.diff];
+      if (!puzzle || !diff) continue;
+
+      const card = document.createElement('div');
+      card.className = 'record-card';
+
+      const img = document.createElement('img');
+      img.className = 'record-thumb';
+      img.src = puzzle.src;
+      img.alt = puzzle.title;
+
+      const body = document.createElement('div');
+      body.className = 'record-body';
+
+      const title = document.createElement('h3');
+      title.className = 'record-title';
+      title.textContent = puzzle.title;
+
+      const line = document.createElement('div');
+      line.className = 'record-line';
+
+      const badge = document.createElement('span');
+      badge.className = `mini-pill ${diff.key}`;
+      badge.textContent = `${diff.label} · ${diff.count}조각`;
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'record-time';
+      timeEl.textContent = formatTime(r.seconds);
+
+      line.appendChild(badge);
+      line.appendChild(timeEl);
+
+      const dateEl = document.createElement('div');
+      dateEl.className = 'record-date';
+      dateEl.textContent = formatDate(r.completedAt);
+
+      body.appendChild(title);
+      body.appendChild(line);
+      body.appendChild(dateEl);
+
+      const retryBtn = document.createElement('button');
+      retryBtn.className = 'btn btn-wood btn-small';
+      retryBtn.textContent = '재도전';
+      retryBtn.addEventListener('click', () => startGame(puzzle, diff.key, null));
+
+      card.appendChild(img);
+      card.appendChild(body);
+      card.appendChild(retryBtn);
+      recordsList.appendChild(card);
+    }
+  }
+
+  document.getElementById('recordFilters').addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    recordFilter = btn.dataset.filter;
+    document.querySelectorAll('#recordFilters .filter-btn').forEach(b => {
+      b.classList.toggle('active', b === btn);
+    });
+    renderRecords();
+  });
+
+  // Difficulty Modal
+  const diffModal = document.getElementById('diffModal');
+  function openDiffModal(puzzle) {
+    const records = getRecords();
+    document.getElementById('diffImg').src = puzzle.src;
+    document.getElementById('diffTitle').textContent = puzzle.title;
+    const list = document.getElementById('diffList');
+    list.innerHTML = '';
+
+    for (const key of ['easy', 'mid', 'hard']) {
+      const d = DIFFS[key];
+      const best = getBestTime(puzzle.id, key, records);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `diff-btn ${key}`;
+
+      const left = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = d.name;
+      const small = document.createElement('small');
+      small.textContent = `${d.grid} × ${d.grid} · 총 ${d.count}조각`;
+      left.appendChild(strong);
+      left.appendChild(small);
+
+      const right = document.createElement('span');
+      right.className = 'diff-best';
+      right.textContent = best !== null ? `최고 ${formatTime(best)}` : '도전 전';
+
+      btn.appendChild(left);
+      btn.appendChild(right);
+      btn.addEventListener('click', () => {
+        diffModal.classList.remove('open');
+        startGame(puzzle, key, null);
+      });
+      list.appendChild(btn);
+    }
+    diffModal.classList.add('open');
+  }
+  document.getElementById('diffCloseBtn').addEventListener('click', () => diffModal.classList.remove('open'));
+  diffModal.addEventListener('click', (e) => {
+    if (e.target === diffModal) diffModal.classList.remove('open');
+  });
+
+  // Jigsaw Shape Generation
+  function generateEdgeShapes(grid) {
+    const h = []; // horizontal internal edges: (grid-1) x grid -> bottom edge of row r
+    const v = []; // vertical internal edges: grid x (grid-1) -> right edge of col c
+    for (let r = 0; r < grid - 1; r++) {
+      h[r] = [];
+      for (let c = 0; c < grid; c++) h[r][c] = Math.random() < 0.5 ? 1 : -1;
+    }
+    for (let r = 0; r < grid; r++) {
+      v[r] = [];
+      for (let c = 0; c < grid - 1; c++) v[r][c] = Math.random() < 0.5 ? 1 : -1;
+    }
+    return { h, v };
+  }
+
+  function getPieceEdges(r, c, grid) {
+    return {
+      top:    r === 0        ? 0 : -edgeShapes.h[r - 1][c],
+      right:  c === grid - 1 ? 0 :  edgeShapes.v[r][c],
+      bottom: r === grid - 1 ? 0 :  edgeShapes.h[r][c],
+      left:   c === 0        ? 0 : -edgeShapes.v[r][c - 1],
+    };
+  }
+
+  // Draw one jigsaw edge along normalized segment (0,0) -> (1,0) with tab dir (-1 inward, 0 flat, +1 outward)
+  function traceJigsawSide(ctx, x1, y1, x2, y2, dir) {
+    if (dir === 0) {
+      ctx.lineTo(x2, y2);
+      return;
+    }
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const nx = dy;   // outward normal when tracing clockwise around square
+    const ny = -dx;
+    const s = dir;
+
+    const pt = (t, n) => [x1 + dx * t + nx * n * s, y1 + dy * t + ny * n * s];
+
+    const p1 = pt(0.36, 0.0);
+    ctx.lineTo(p1[0], p1[1]);
+
+    // Neck in & round knob
+    const c1 = pt(0.41, -0.02);
+    const c2 = pt(0.33, 0.21);
+    const mid = pt(0.50, 0.22);
+    ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], mid[0], mid[1]);
+
+    const c3 = pt(0.67, 0.21);
+    const c4 = pt(0.59, -0.02);
+    const p2 = pt(0.64, 0.0);
+    ctx.bezierCurveTo(c3[0], c3[1], c4[0], c4[1], p2[0], p2[1]);
+
+    ctx.lineTo(x2, y2);
+  }
+
+  function tracePiecePath(ctx, x, y, size, edges) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    traceJigsawSide(ctx, x, y, x + size, y, edges.top);
+    traceJigsawSide(ctx, x + size, y, x + size, y + size, edges.right);
+    traceJigsawSide(ctx, x + size, y + size, x, y + size, edges.bottom);
+    traceJigsawSide(ctx, x, y + size, x, y, edges.left);
+    ctx.closePath();
+  }
+
+  function drawPieceToContext(ctx, piece, targetX, targetY, size, opts = {}) {
+    const grid = activeDiff.grid;
+    const edges = getPieceEdges(piece.r, piece.c, grid);
+    const pad = size * 0.28;
+    const imgSize = activeImg.naturalWidth || 800;
+    const srcCell = imgSize / grid;
+    const srcPad = srcCell * 0.28;
+
+    ctx.save();
+    tracePiecePath(ctx, targetX, targetY, size, edges);
+    ctx.clip();
+
+    // Draw image with generous padding for tabs (clamped cleanly to image bounds)
+    const sx = piece.c * srcCell - srcPad;
+    const sy = piece.r * srcCell - srcPad;
+    const sw = srcCell + srcPad * 2;
+    const sh = srcCell + srcPad * 2;
+    ctx.drawImage(
+      activeImg,
+      Math.max(0, sx), Math.max(0, sy),
+      Math.min(imgSize, sx + sw) - Math.max(0, sx),
+      Math.min(imgSize, sy + sh) - Math.max(0, sy),
+      targetX - pad + (Math.max(0, sx) - sx) * (size / srcCell),
+      targetY - pad + (Math.max(0, sy) - sy) * (size / srcCell),
+      (Math.min(imgSize, sx + sw) - Math.max(0, sx)) * (size / srcCell),
+      (Math.min(imgSize, sy + sh) - Math.max(0, sy)) * (size / srcCell)
+    );
+    ctx.restore();
+
+    // Crisp subtle bevel stroke
+    ctx.save();
+    tracePiecePath(ctx, targetX, targetY, size, edges);
+    ctx.strokeStyle = opts.placed ? 'rgba(255,255,255,0.22)' : 'rgba(255,250,240,0.75)';
+    ctx.lineWidth = opts.placed ? 0.9 : 1.8;
+    ctx.stroke();
+    if (!opts.placed) {
+      ctx.strokeStyle = 'rgba(40,28,18,0.45)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Game Start
+  function startGame(puzzle, diffKey, savedState) {
+    activePuzzle = puzzle;
+    activeDiff = DIFFS[diffKey];
+    selectedIndex = null;
+    edgeOnly = false;
+    paused = false;
+    document.getElementById('edgeOnlyBtn').classList.remove('active');
+    updateToolButtons();
+
+    const img = new Image();
+    img.onload = () => {
+      activeImg = img;
+      const grid = activeDiff.grid;
+
+      if (savedState && savedState.edgeShapes) {
+        edgeShapes = savedState.edgeShapes;
+        elapsedSec = savedState.elapsedSec || 0;
+        const placedSet = new Set(savedState.placedIndices || []);
+        const order = savedState.trayOrder && savedState.trayOrder.length === grid * grid
+          ? savedState.trayOrder
+          : Array.from({ length: grid * grid }, (_, i) => i);
+        pieces = order.map(idx => {
+          const r = Math.floor(idx / grid);
+          const c = idx % grid;
+          return {
+            index: idx, r, c,
+            placed: placedSet.has(idx),
+            isEdge: r === 0 || c === 0 || r === grid - 1 || c === grid - 1,
+          };
+        });
+      } else {
+        edgeShapes = generateEdgeShapes(grid);
+        elapsedSec = 0;
+        pieces = [];
+        for (let r = 0; r < grid; r++) {
+          for (let c = 0; c < grid; c++) {
+            pieces.push({
+              index: r * grid + c, r, c,
+              placed: false,
+              isEdge: r === 0 || c === 0 || r === grid - 1 || c === grid - 1,
+            });
+          }
+        }
+        // Fisher-Yates shuffle
+        for (let i = pieces.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+        }
+      }
+
+      document.body.classList.add('playing');
+      mainHeader.style.display = 'none';
+      viewGallery.classList.remove('active');
+      viewRecords.classList.remove('active');
+      viewPlay.classList.add('active');
+
+      resizeBoard();
+      renderBoard();
+      renderTray();
+      updateHUD();
+      startTimer();
+    };
+    img.src = puzzle.src;
+  }
+
+  function resizeBoard() {
+    const stage = document.getElementById('boardStage');
+    const maxW = stage.clientWidth - 44;
+    const maxH = stage.clientHeight - 40;
+    boardSize = Math.max(220, Math.min(540, Math.floor(Math.min(maxW, maxH))));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    boardCanvas.style.width = `${boardSize}px`;
+    boardCanvas.style.height = `${boardSize}px`;
+    boardCanvas.width = Math.round(boardSize * dpr);
+    boardCanvas.height = Math.round(boardSize * dpr);
+    bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cellSize = boardSize / activeDiff.grid;
+    padSize = cellSize * 0.28;
+  }
+
+  window.addEventListener('resize', () => {
+    if (viewPlay.classList.contains('active') && activeImg) {
+      resizeBoard();
+      renderBoard();
+    }
+  });
+
+  function renderBoard(hoverCell = null) {
+    if (!activeImg || !activeDiff) return;
+    const grid = activeDiff.grid;
+    bCtx.clearRect(0, 0, boardSize, boardSize);
+
+    // Optional faint ghost hint image
+    if (showHint) {
+      bCtx.save();
+      bCtx.globalAlpha = 0.22;
+      bCtx.drawImage(activeImg, 0, 0, boardSize, boardSize);
+      bCtx.restore();
+    }
+
+    // Subtle jigsaw outline guides
+    bCtx.save();
+    bCtx.strokeStyle = 'rgba(40, 50, 40, 0.2)';
+    bCtx.lineWidth = 1;
+    for (let r = 0; r < grid; r++) {
+      for (let c = 0; c < grid; c++) {
+        const edges = getPieceEdges(r, c, grid);
+        tracePiecePath(bCtx, c * cellSize, r * cellSize, cellSize, edges);
+        bCtx.stroke();
+      }
+    }
+    bCtx.restore();
+
+    // Hover slot highlight when dragging or selecting
+    if (hoverCell) {
+      const edges = getPieceEdges(hoverCell.r, hoverCell.c, grid);
+      bCtx.save();
+      tracePiecePath(bCtx, hoverCell.c * cellSize, hoverCell.r * cellSize, cellSize, edges);
+      bCtx.fillStyle = 'rgba(184, 92, 45, 0.26)';
+      bCtx.fill();
+      bCtx.strokeStyle = 'rgba(184, 92, 45, 0.9)';
+      bCtx.lineWidth = 2.5;
+      bCtx.stroke();
+      bCtx.restore();
+    }
+
+    // Placed pieces
+    for (const p of pieces) {
+      if (!p.placed) continue;
+      drawPieceToContext(bCtx, p, p.c * cellSize, p.r * cellSize, cellSize, { placed: true });
+    }
+
+    // Clean full image border when finished
+    if (pieces.every(p => p.placed)) {
+      bCtx.drawImage(activeImg, 0, 0, boardSize, boardSize);
+    }
+  }
+
+  function renderTray() {
+    trayScroll.innerHTML = '';
+    const unplaced = pieces.filter(p => !p.placed && (!edgeOnly || p.isEdge));
+    const totalRemaining = pieces.filter(p => !p.placed).length;
+    trayCount.textContent = `남은 조각 ${totalRemaining}`;
+
+    if (unplaced.length === 0) {
+      const msg = document.createElement('div');
+      msg.className = 'tray-empty';
+      msg.textContent = totalRemaining === 0
+        ? '모든 조각을 다 맞췄어요!'
+        : '테두리 조각은 다 맞췄어요! (버튼을 다시 누르면 나머지 조각이 보여요)';
+      trayScroll.appendChild(msg);
+      return;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const box = 76;
+    const drawSize = 48;
+    const offset = (box - drawSize) / 2;
+
+    for (const p of unplaced) {
+      const item = document.createElement('div');
+      item.className = 'tray-item' + (selectedIndex === p.index ? ' selected' : '');
+      item.dataset.index = String(p.index);
+
+      const c = document.createElement('canvas');
+      c.width = Math.round(box * dpr);
+      c.height = Math.round(box * dpr);
+      c.style.width = `${box}px`;
+      c.style.height = `${box}px`;
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawPieceToContext(ctx, p, offset, offset, drawSize, { placed: false });
+
+      item.appendChild(c);
+      item.addEventListener('pointerdown', (e) => onTrayPointerDown(e, p));
+      trayScroll.appendChild(item);
+    }
+  }
+
+  // Pointer Drag + Tap-to-Place logic
+  function onTrayPointerDown(e, piece) {
+    if (paused) return;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let dragging = false;
+
+    const move = (ev) => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      // Start dragging only when pulling upward toward board or moving far
+      if (!dragging && (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx) * 0.7 || Math.hypot(dx, dy) > 22 && dy < -8)) {
+        dragging = true;
+        selectedIndex = piece.index;
+        beginDrag(piece, ev.clientX, ev.clientY);
+      }
+      if (dragging) {
+        ev.preventDefault();
+        updateDrag(ev.clientX, ev.clientY);
+      }
+    };
+
+    const up = (ev) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      if (dragging) {
+        endDrag(ev.clientX, ev.clientY);
+      } else {
+        // Simple tap: select/deselect piece
+        selectedIndex = selectedIndex === piece.index ? null : piece.index;
+        renderTray();
+        if (selectedIndex !== null) {
+          document.getElementById('trayHint').textContent = '보드에서 이 조각의 자리를 누르세요';
+        } else {
+          document.getElementById('trayHint').textContent = '조각을 위로 끌거나, 누른 뒤 빈칸을 누르세요';
+        }
+      }
+    };
+
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }
+
+  function beginDrag(piece, clientX, clientY) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = cellSize;
+    const pad = Math.ceil(size * 0.34);
+    const cw = Math.ceil(size + pad * 2);
+    dragCanvas.width = Math.round(cw * dpr);
+    dragCanvas.height = Math.round(cw * dpr);
+    dragCanvas.style.width = `${cw}px`;
+    dragCanvas.style.height = `${cw}px`;
+    dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dCtx.clearRect(0, 0, cw, cw);
+    drawPieceToContext(dCtx, piece, pad, pad, size, { placed: false });
+    dragCanvas.style.display = 'block';
+    dragState = { piece, cw, size, offsetY: -size * 0.55 };
+    updateDrag(clientX, clientY);
+  }
+
+  function getTargetCell(clientX, clientY) {
+    const rect = boardCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < -cellSize * 0.4 || y < -cellSize * 0.4 || x > rect.width + cellSize * 0.4 || y > rect.height + cellSize * 0.4) {
+      return null;
+    }
+    const c = Math.max(0, Math.min(activeDiff.grid - 1, Math.floor(x / cellSize)));
+    const r = Math.max(0, Math.min(activeDiff.grid - 1, Math.floor(y / cellSize)));
+    return { r, c, x, y };
+  }
+
+  function updateDrag(clientX, clientY) {
+    if (!dragState) return;
+    const adjY = clientY + dragState.offsetY;
+    dragCanvas.style.left = `${clientX - dragState.cw / 2}px`;
+    dragCanvas.style.top = `${adjY - dragState.cw / 2}px`;
+    const cell = getTargetCell(clientX, adjY);
+    renderBoard(cell);
+  }
+
+  function endDrag(clientX, clientY) {
+    if (!dragState) return;
+    const { piece, offsetY } = dragState;
+    const adjY = clientY + offsetY;
+    dragCanvas.style.display = 'none';
+    dragState = null;
+
+    const rect = boardCanvas.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = adjY - rect.top;
+    const homeX = (piece.c + 0.5) * cellSize;
+    const homeY = (piece.r + 0.5) * cellSize;
+    const dist = Math.hypot(px - homeX, py - homeY);
+
+    if (dist <= cellSize * 0.62) {
+      placePiece(piece);
+    } else {
+      renderBoard();
+      renderTray();
+    }
+  }
+
+  // Board tap-to-place when a piece is selected
+  boardCanvas.addEventListener('pointerup', (e) => {
+    if (paused || selectedIndex === null || dragState) return;
+    const piece = pieces.find(p => p.index === selectedIndex && !p.placed);
+    if (!piece) return;
+    const rect = boardCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const homeX = (piece.c + 0.5) * cellSize;
+    const homeY = (piece.r + 0.5) * cellSize;
+    if (Math.hypot(x - homeX, y - homeY) <= cellSize * 0.72) {
+      placePiece(piece);
+    } else {
+      showToast('다른 자리예요. 다시 골라 보세요!');
+      playTone(220, 0.08, 'sine', 0.05);
+    }
+  });
+
+  function placePiece(piece) {
+    piece.placed = true;
+    selectedIndex = null;
+    document.getElementById('trayHint').textContent = '조각을 위로 끌거나, 누른 뒤 빈칸을 누르세요';
+    playSnapSound();
+    renderBoard();
+    renderTray();
+    updateHUD();
+    saveProgress();
+
+    if (pieces.every(p => p.placed)) {
+      finishGame();
+    } else {
+      showToast('딱 맞았어요!');
+    }
+  }
+
+  function updateHUD() {
+    if (!activeDiff) return;
+    const done = pieces.filter(p => p.placed).length;
+    hudProgress.textContent = `${done}/${activeDiff.count}`;
+    hudTimer.textContent = formatTime(elapsedSec);
+  }
+
+  function startTimer() {
+    stopTimer();
+    timerId = setInterval(() => {
+      if (paused) return;
+      elapsedSec += 1;
+      hudTimer.textContent = formatTime(elapsedSec);
+      if (elapsedSec % 5 === 0) saveProgress();
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function finishGame() {
+    stopTimer();
+    clearProgress();
+    playWinSound();
+
+    const prevRecords = getRecords();
+    const prevBest = getBestTime(activePuzzle.id, activeDiff.key, prevRecords);
+    const rec = saveRecord(activePuzzle.id, activeDiff.key, elapsedSec);
+    const isNewRecord = prevBest === null || rec.seconds < prevBest;
+
+    document.getElementById('winImg').src = activePuzzle.src;
+    document.getElementById('winSubtitle').textContent = activePuzzle.title;
+    document.getElementById('winDiff').textContent = `${activeDiff.label} · ${activeDiff.count}조각`;
+    document.getElementById('winTime').textContent = formatTime(rec.seconds);
+    document.getElementById('newRecordBadge').style.display = isNewRecord ? 'inline-block' : 'none';
+    document.getElementById('winModal').classList.add('open');
+  }
+
+  // Tool Buttons
+  function updateToolButtons() {
+    const hBtn = document.getElementById('toggleHintBtn');
+    hBtn.classList.toggle('active', showHint);
+    hBtn.textContent = showHint ? '밑그림 켜짐' : '밑그림 끄기';
+
+    const sBtn = document.getElementById('soundBtn');
+    sBtn.classList.toggle('active', soundOn);
+    sBtn.textContent = soundOn ? '소리 켜짐' : '소리 끔';
+  }
+
+  document.getElementById('toggleHintBtn').addEventListener('click', () => {
+    showHint = !showHint;
+    writePref(PREF_HINT, showHint);
+    updateToolButtons();
+    renderBoard();
+  });
+
+  document.getElementById('soundBtn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    writePref(PREF_SOUND, soundOn);
+    updateToolButtons();
+    if (soundOn) playSnapSound();
+  });
+
+  document.getElementById('edgeOnlyBtn').addEventListener('click', (e) => {
+    edgeOnly = !edgeOnly;
+    e.currentTarget.classList.toggle('active', edgeOnly);
+    renderTray();
+  });
+
+  document.getElementById('previewBtn').addEventListener('click', () => {
+    if (!activePuzzle) return;
+    paused = true;
+    document.getElementById('previewTitle').textContent = activePuzzle.title;
+    document.getElementById('previewImg').src = activePuzzle.src;
+    document.getElementById('previewModal').classList.add('open');
+  });
+  document.getElementById('previewCloseBtn').addEventListener('click', () => {
+    document.getElementById('previewModal').classList.remove('open');
+    paused = false;
+  });
+
+  document.getElementById('pauseBtn').addEventListener('click', () => {
+    paused = true;
+    saveProgress();
+    document.getElementById('pauseModal').classList.add('open');
+  });
+  document.getElementById('pauseResumeBtn').addEventListener('click', () => {
+    document.getElementById('pauseModal').classList.remove('open');
+    paused = false;
+  });
+  document.getElementById('pauseListBtn').addEventListener('click', () => {
+    document.getElementById('pauseModal').classList.remove('open');
+    paused = false;
+    saveProgress();
+    switchTab('gallery');
+  });
+
+  document.getElementById('backToListBtn').addEventListener('click', () => {
+    saveProgress();
+    switchTab('gallery');
+  });
+
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    paused = true;
+    document.getElementById('restartModal').classList.add('open');
+  });
+  document.getElementById('restartCancelBtn').addEventListener('click', () => {
+    document.getElementById('restartModal').classList.remove('open');
+    paused = false;
+  });
+  document.getElementById('restartConfirmBtn').addEventListener('click', () => {
+    document.getElementById('restartModal').classList.remove('open');
+    clearProgress();
+    startGame(activePuzzle, activeDiff.key, null);
+  });
+
+  // Win Modal Actions
+  document.getElementById('winRecordsBtn').addEventListener('click', () => {
+    document.getElementById('winModal').classList.remove('open');
+    switchTab('records');
+  });
+  document.getElementById('winRetryBtn').addEventListener('click', () => {
+    document.getElementById('winModal').classList.remove('open');
+    startGame(activePuzzle, activeDiff.key, null);
+  });
+  document.getElementById('winGalleryBtn').addEventListener('click', () => {
+    document.getElementById('winModal').classList.remove('open');
+    switchTab('gallery');
+  });
+
+  // Init
+  updateToolButtons();
+  renderGallery();
+})();
+</script>
+</body>
+</html>
