@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-wide>
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -117,7 +117,7 @@ body.playing {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 
 body.playing .app-shell {
@@ -205,6 +205,23 @@ body.playing .app-shell {
   height: 100dvh;
 }
 
+/* Generic progress bar */
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #e2a04f);
+  transition: width 0.35s ease;
+}
+
 /* Gallery */
 .gallery-wrap {
   padding: 6px 16px 24px;
@@ -212,8 +229,8 @@ body.playing .app-shell {
 
 .resume-banner {
   display: none;
-  margin-bottom: 16px;
-  padding: 14px 16px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
   border-radius: var(--radius);
   background: var(--panel);
   border: 2px solid var(--wood);
@@ -227,11 +244,13 @@ body.playing .app-shell {
 }
 
 .resume-thumb {
-  width: 56px;
-  height: 56px;
+  width: 92px;
+  aspect-ratio: 4 / 3;
+  height: auto;
   border-radius: 10px;
   object-fit: cover;
   flex-shrink: 0;
+  border: 1px solid var(--line);
 }
 
 .resume-info {
@@ -241,15 +260,199 @@ body.playing .app-shell {
 
 .resume-info strong {
   display: block;
-  font-size: 16px;
+  font-size: 15.5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .resume-info span {
-  font-size: 13px;
+  display: block;
+  font-size: 12.5px;
   color: var(--ink-soft);
+  margin-top: 1px;
+}
+
+.resume-bar {
+  margin-top: 6px;
+  height: 8px;
+}
+
+/* Theme hero */
+.theme-hero {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 2px solid var(--wood);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+
+.theme-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.theme-hero-icon {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--panel-alt);
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.theme-hero-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.theme-hero-name {
+  margin: 0;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hidden-tag {
+  font-family: "Pretendard", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--badge-mid-bg);
+  color: var(--badge-mid);
+}
+
+.theme-hero-desc {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.theme-hero-count {
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--wood);
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  padding: 5px 10px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme-hero-count { color: #e8cfa9; }
+}
+
+.theme-hero-sub {
+  margin-top: 7px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+/* Theme chips */
+.theme-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.theme-chips::-webkit-scrollbar { display: none; }
+
+.theme-chip {
+  appearance: none;
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.theme-chip.active {
+  background: var(--wood);
+  border-color: var(--wood);
+  color: #faf6ee;
+}
+
+.theme-chip.locked {
+  color: var(--ink-soft);
+  border-style: dashed;
+}
+
+.theme-chip.locked.active {
+  background: var(--wood-dark);
+  border-color: var(--wood-light);
+  border-style: solid;
+  color: #f2ede2;
+}
+
+/* Theme prev/next */
+.theme-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 14px;
+}
+
+.theme-switch-btn {
+  appearance: none;
+  flex: 1;
+  min-height: 52px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 2px solid var(--wood);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.theme-switch-btn:active {
+  transform: scale(0.97);
+  background: var(--panel-alt);
+}
+
+.theme-switch-label {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  min-width: 38px;
+  text-align: center;
 }
 
 .section-row {
@@ -270,6 +473,7 @@ body.playing .app-shell {
 .section-hint {
   font-size: 13px;
   color: var(--ink-soft);
+  text-align: right;
 }
 
 .puzzle-grid {
@@ -308,7 +512,7 @@ body.playing .app-shell {
 .puzzle-photo-box {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--felt-deep);
 }
@@ -331,6 +535,35 @@ body.playing .app-shell {
   font-size: 12px;
   font-weight: 700;
   backdrop-filter: blur(4px);
+}
+
+.progress-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(184, 92, 45, 0.95);
+  color: #fffaf2;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.card-progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.card-progress-bar span {
+  display: block;
+  height: 100%;
+  background: #ffb46b;
 }
 
 .puzzle-meta {
@@ -370,6 +603,356 @@ body.playing .app-shell {
 .mini-pill.mid { background: var(--badge-mid-bg); color: var(--badge-mid); }
 .mini-pill.hard { background: var(--badge-hard-bg); color: var(--badge-hard); }
 
+/* Locked panel */
+.locked-panel {
+  display: none;
+  padding: 18px 16px 20px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 2.5px dashed var(--wood);
+  box-shadow: var(--shadow);
+}
+
+.locked-panel.show {
+  display: block;
+}
+
+.locked-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.locked-icon {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--panel-alt);
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+.locked-title {
+  margin: 0;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.locked-desc {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.lock-progress-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--panel-alt);
+  border: 1.5px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.lock-progress-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lock-progress-top strong {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 18px;
+  color: var(--wood);
+}
+
+@media (prefers-color-scheme: dark) {
+  .lock-progress-top strong { color: #e8cfa9; }
+}
+
+.lock-remain {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.locked-previews {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.locked-preview {
+  appearance: none;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--felt-deep);
+  cursor: pointer;
+}
+
+.locked-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(5px) saturate(0.75) brightness(0.82);
+  transform: scale(1.12);
+  display: block;
+}
+
+.locked-preview span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.locked-panel .btn {
+  width: 100%;
+}
+
+/* All themes view */
+.themes-wrap {
+  padding: 6px 16px 24px;
+}
+
+.unlock-summary {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 2px solid var(--wood);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+.unlock-summary-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.unlock-summary-top strong {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 18px;
+  color: var(--wood);
+}
+
+@media (prefers-color-scheme: dark) {
+  .unlock-summary-top strong { color: #e8cfa9; }
+}
+
+.unlock-summary-sub {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.theme-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .theme-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.theme-card {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  padding: 14px 15px 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 2px solid var(--wood);
+  box-shadow: var(--shadow);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-card:active {
+  transform: scale(0.985);
+}
+
+.theme-card.locked {
+  border-style: dashed;
+}
+
+.theme-card-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.theme-card-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.theme-card-name {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 21px;
+  line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-card-count {
+  margin-left: auto;
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--wood);
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme-card-count { color: #e8cfa9; }
+}
+
+.theme-card.locked .theme-card-count {
+  color: var(--ink-soft);
+}
+
+.theme-card-desc {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.theme-card-foot {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.theme-card:not(.locked) .theme-card-foot {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.lock-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lock-line strong {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 15px;
+}
+
+/* In-progress list */
+.progress-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .progress-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.progress-card {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 2px solid var(--wood);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progress-card-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.progress-thumb {
+  width: 104px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 11px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+
+.progress-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.progress-theme {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.progress-title {
+  margin: 1px 0 3px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-line {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.progress-line strong {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 18px;
+  color: var(--accent);
+  margin-right: 2px;
+}
+
+.progress-resume-btn {
+  width: 100%;
+  min-height: 50px;
+  font-size: 16px;
+}
+
 /* Records View */
 .records-wrap {
   padding: 6px 16px 24px;
@@ -377,9 +960,15 @@ body.playing .app-shell {
 
 .stats-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 16px;
+}
+
+@media (min-width: 600px) {
+  .stats-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .stat-box {
@@ -463,8 +1052,9 @@ body.playing .app-shell {
 }
 
 .record-thumb {
-  width: 76px;
-  height: 76px;
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  height: auto;
   border-radius: 11px;
   object-fit: cover;
   flex-shrink: 0;
@@ -479,8 +1069,14 @@ body.playing .app-shell {
 .record-title {
   font-family: "Jua", "Pretendard", sans-serif;
   font-size: 18px;
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   line-height: 1.2;
+}
+
+.record-theme {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-bottom: 3px;
 }
 
 .record-line {
@@ -553,7 +1149,7 @@ body.playing .app-shell {
 
 .empty-state {
   text-align: center;
-  padding: 44px 20px;
+  padding: 40px 20px;
   border-radius: 18px;
   background: var(--panel);
   border: 2px dashed var(--line);
@@ -581,10 +1177,10 @@ body.playing .app-shell {
   z-index: 30;
   background: var(--wood-dark);
   border-top: 2px solid var(--wood-light);
-  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 4px;
 }
 
 body.playing .bottom-nav {
@@ -592,22 +1188,27 @@ body.playing .bottom-nav {
 }
 
 .nav-btn {
+  position: relative;
   appearance: none;
   border: none;
   background: transparent;
   color: rgba(250, 246, 238, 0.72);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 700;
-  min-height: 48px;
-  min-width: 124px;
-  padding: 0 18px;
+  flex: 1;
+  max-width: 170px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 6px 4px;
   border-radius: 14px;
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 3px;
+  white-space: nowrap;
 }
 
 .nav-btn.active {
@@ -616,14 +1217,35 @@ body.playing .bottom-nav {
 }
 
 .nav-btn svg {
-  width: 21px;
-  height: 21px;
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.nav-badge {
+  position: absolute;
+  top: 5px;
+  right: calc(50% - 28px);
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-badge[hidden] { display: none; }
 
 /* Play Screen */
 .play-header {
@@ -763,6 +1385,7 @@ body.playing .bottom-nav {
   font-size: 13px;
   color: var(--ink-soft);
   font-weight: 600;
+  gap: 8px;
 }
 
 .tray-scroll {
@@ -868,8 +1491,8 @@ body.playing .bottom-nav {
 
 .modal-img {
   width: 100%;
-  max-width: 280px;
-  aspect-ratio: 1 / 1;
+  max-width: 300px;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 14px;
   border: 2px solid var(--wood);
@@ -919,10 +1542,12 @@ body.playing .bottom-nav {
 
 .diff-best {
   font-family: "JetBrains Mono", "Pretendard", monospace;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   padding: 5px 10px;
   border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .diff-btn.easy { border-color: color-mix(in srgb, var(--badge-easy) 45%, transparent); }
@@ -931,6 +1556,11 @@ body.playing .bottom-nav {
 .diff-btn.mid .diff-best { background: var(--badge-mid-bg); color: var(--badge-mid); }
 .diff-btn.hard { border-color: color-mix(in srgb, var(--badge-hard) 45%, transparent); }
 .diff-btn.hard .diff-best { background: var(--badge-hard-bg); color: var(--badge-hard); }
+
+.diff-best.in-progress {
+  background: var(--accent);
+  color: #fffaf2;
+}
 
 .new-record-badge {
   display: inline-block;
@@ -941,6 +1571,18 @@ body.playing .bottom-nav {
   color: var(--badge-mid);
   font-weight: 800;
   font-size: 14px;
+}
+
+.win-unlock-banner {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--good-bg);
+  color: var(--good);
+  border: 1.5px solid color-mix(in srgb, var(--good) 35%, transparent);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .win-stats {
@@ -983,13 +1625,60 @@ body.playing .bottom-nav {
 /* Preview Fullscreen */
 .preview-img {
   width: 100%;
-  max-width: 360px;
-  aspect-ratio: 1 / 1;
+  max-width: 380px;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 14px;
   border: 2px solid var(--wood);
   display: block;
   margin: 0 auto 12px;
+}
+
+/* Lock info & celebrate modals */
+.lock-modal-icon {
+  font-size: 46px;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.lock-info-sub {
+  margin: -4px 0 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.celebrate-previews {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 4px 0 6px;
+}
+
+.celebrate-theme {
+  appearance: none;
+  padding: 0;
+  border: 2px solid var(--wood);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--panel-alt);
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+}
+
+.celebrate-theme img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.celebrate-theme span {
+  padding: 8px 6px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 17px;
 }
 
 .snap-toast {
@@ -1007,6 +1696,8 @@ body.playing .bottom-nav {
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
   z-index: 90;
+  max-width: 90vw;
+  text-align: center;
 }
 
 .snap-toast.show {
@@ -1017,7 +1708,7 @@ body.playing .bottom-nav {
 </head>
 <body>
 <div class="app-shell">
-  <!-- Main Header (shown on Gallery & Records) -->
+  <!-- Main Header (shown outside play view) -->
   <header class="topbar" id="mainHeader">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
@@ -1031,7 +1722,7 @@ body.playing .bottom-nav {
     <div class="adfree-pill">광고 없음</div>
   </header>
 
-  <!-- Gallery View -->
+  <!-- Gallery View (theme by theme) -->
   <main class="view active" id="view-gallery">
     <div class="gallery-wrap">
       <div class="resume-banner" id="resumeBanner">
@@ -1039,15 +1730,87 @@ body.playing .bottom-nav {
         <div class="resume-info">
           <strong id="resumeTitle">진행 중인 퍼즐</strong>
           <span id="resumeMeta">이어서 맞추기</span>
+          <div class="bar resume-bar"><div class="bar-fill" id="resumeBar"></div></div>
         </div>
         <button class="btn btn-primary btn-small" id="resumeBtn">이어하기</button>
       </div>
 
-      <div class="section-row">
-        <h2 class="section-title">퍼즐 고르기</h2>
+      <section class="theme-hero" id="themeHero">
+        <div class="theme-hero-top">
+          <div class="theme-hero-icon" id="heroIcon" aria-hidden="true">🌄</div>
+          <div class="theme-hero-text">
+            <h2 class="theme-hero-name" id="heroName">풍경</h2>
+            <p class="theme-hero-desc" id="heroDesc"></p>
+          </div>
+          <div class="theme-hero-count" id="heroCount">0/6</div>
+        </div>
+        <div class="bar"><div class="bar-fill" id="heroBar"></div></div>
+        <div class="theme-hero-sub" id="heroSub"></div>
+      </section>
+
+      <div class="theme-chips" id="themeChips" role="tablist" aria-label="테마 선택"></div>
+
+      <div class="theme-switch-row">
+        <button class="theme-switch-btn" id="prevThemeBtn">◀ 이전 테마</button>
+        <span class="theme-switch-label" id="themeSwitchLabel">1 / 6</span>
+        <button class="theme-switch-btn" id="nextThemeBtn">다음 테마 ▶</button>
+      </div>
+
+      <div class="section-row" id="gallerySectionRow">
+        <h2 class="section-title" id="gallerySectionTitle">퍼즐 고르기</h2>
         <span class="section-hint">그림을 누르면 난이도를 골라요</span>
       </div>
       <div class="puzzle-grid" id="puzzleGrid"></div>
+
+      <div class="locked-panel" id="lockedPanel">
+        <div class="locked-top">
+          <div class="locked-icon" aria-hidden="true">🔒</div>
+          <div>
+            <h3 class="locked-title" id="lockedTitle">명소 테마는 잠겨 있어요</h3>
+            <p class="locked-desc" id="lockedDesc">기본 테마 퍼즐 24장을 모두 한 번 이상 완성하면 열려요.</p>
+          </div>
+        </div>
+        <div class="lock-progress-box">
+          <div class="lock-progress-top">
+            <span>기본 퍼즐 완료</span>
+            <strong id="lockedCount">0 / 24 완료</strong>
+          </div>
+          <div class="bar"><div class="bar-fill" id="lockedBar"></div></div>
+          <div class="lock-remain" id="lockedRemain"></div>
+        </div>
+        <div class="locked-previews" id="lockedPreviews"></div>
+        <button class="btn btn-primary" id="lockedInfoBtn">남은 퍼즐 확인하기</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- All Themes View -->
+  <main class="view" id="view-themes">
+    <div class="themes-wrap">
+      <div class="section-row">
+        <h2 class="section-title">전체 테마</h2>
+        <span class="section-hint">기본 4개 · 히든 2개</span>
+      </div>
+      <div class="unlock-summary">
+        <div class="unlock-summary-top">
+          <span>🔓 히든 테마 해금 진행률</span>
+          <strong id="unlockSummaryCount">0 / 24 완료</strong>
+        </div>
+        <div class="bar"><div class="bar-fill" id="unlockSummaryBar"></div></div>
+        <div class="unlock-summary-sub" id="unlockSummarySub"></div>
+      </div>
+      <div class="theme-card-grid" id="themeCardGrid"></div>
+    </div>
+  </main>
+
+  <!-- In-progress View -->
+  <main class="view" id="view-progress">
+    <div class="records-wrap">
+      <div class="section-row">
+        <h2 class="section-title">진행 중</h2>
+        <span class="section-hint">맞추던 퍼즐을 이어서 할 수 있어요</span>
+      </div>
+      <div class="progress-list" id="progressList"></div>
     </div>
   </main>
 
@@ -1056,8 +1819,12 @@ body.playing .bottom-nav {
     <div class="records-wrap">
       <div class="stats-strip">
         <div class="stat-box">
-          <div class="stat-value" id="statUnique">0/6</div>
+          <div class="stat-value" id="statUnique">0/36</div>
           <div class="stat-label">완성한 그림</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statBase">0/24</div>
+          <div class="stat-label">기본 퍼즐</div>
         </div>
         <div class="stat-box">
           <div class="stat-value" id="statTotal">0회</div>
@@ -1071,9 +1838,9 @@ body.playing .bottom-nav {
 
       <div class="filter-row" id="recordFilters">
         <button class="filter-btn active" data-filter="all">전체</button>
-        <button class="filter-btn" data-filter="easy">하 (9조각)</button>
-        <button class="filter-btn" data-filter="mid">중 (16조각)</button>
-        <button class="filter-btn" data-filter="hard">상 (36조각)</button>
+        <button class="filter-btn" data-filter="easy">하 (12조각)</button>
+        <button class="filter-btn" data-filter="mid">중 (24조각)</button>
+        <button class="filter-btn" data-filter="hard">상 (48조각)</button>
       </div>
 
       <div class="records-list" id="recordsList"></div>
@@ -1085,7 +1852,7 @@ body.playing .bottom-nav {
     <div class="play-header">
       <button class="icon-btn" id="backToListBtn" aria-label="목록으로">← 목록</button>
       <div class="play-hud">
-        <div class="hud-pill" id="hudProgress">0/9</div>
+        <div class="hud-pill" id="hudProgress">0/12</div>
         <div class="hud-pill" id="hudTimer">00:00</div>
       </div>
       <button class="icon-btn" id="pauseBtn" aria-label="일시정지">잠깐</button>
@@ -1108,7 +1875,7 @@ body.playing .bottom-nav {
     <div class="tray-section">
       <div class="tray-bar">
         <span id="trayHint">조각을 위로 끌거나, 누른 뒤 빈칸을 누르세요</span>
-        <span id="trayCount">남은 조각 9</span>
+        <span id="trayCount">남은 조각 12</span>
       </div>
       <div class="tray-scroll" id="trayScroll"></div>
     </div>
@@ -1119,7 +1886,16 @@ body.playing .bottom-nav {
 <nav class="bottom-nav" aria-label="메뉴">
   <button class="nav-btn active" data-tab="gallery" id="tabGallery">
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-    퍼즐 고르기
+    테마
+  </button>
+  <button class="nav-btn" data-tab="themes" id="tabThemes">
+    <svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+    전체 테마
+  </button>
+  <button class="nav-btn" data-tab="progress" id="tabProgress">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z"/></svg>
+    진행 중
+    <span class="nav-badge" id="progressBadge" hidden>0</span>
   </button>
   <button class="nav-btn" data-tab="records" id="tabRecords">
     <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
@@ -1180,11 +1956,12 @@ body.playing .bottom-nav {
     <div class="new-record-badge" id="newRecordBadge" style="display:none;">새 최고 기록!</div>
     <h3 class="modal-title">완성했어요!</h3>
     <p class="modal-sub" id="winSubtitle">멋진 그림이 완성됐어요.</p>
+    <div class="win-unlock-banner" id="winUnlockBanner" style="display:none;"></div>
     <img class="modal-img" id="winImg" alt="">
     <div class="win-stats">
       <div class="win-stat">
         <span>난이도</span>
-        <strong id="winDiff">하 · 9조각</strong>
+        <strong id="winDiff">하 · 12조각</strong>
       </div>
       <div class="win-stat">
         <span>걸린 시간</span>
@@ -1199,38 +1976,172 @@ body.playing .bottom-nav {
   </div>
 </div>
 
+<!-- Locked Theme Info Modal -->
+<div class="modal-backdrop" id="lockInfoModal">
+  <div class="modal-card">
+    <div class="lock-modal-icon" aria-hidden="true">🔒</div>
+    <h3 class="modal-title" id="lockInfoTitle">명소 테마는 아직 잠겨 있어요</h3>
+    <p class="modal-sub" id="lockInfoDesc">기본 테마 퍼즐 24장을 모두 한 번 이상 완성하면 열려요.</p>
+    <div class="lock-progress-box" style="text-align:left;">
+      <div class="lock-progress-top">
+        <span>기본 퍼즐 완료</span>
+        <strong id="lockInfoCount">0 / 24 완료</strong>
+      </div>
+      <div class="bar"><div class="bar-fill" id="lockInfoBar"></div></div>
+      <div class="lock-remain" id="lockInfoRemain"></div>
+    </div>
+    <div class="locked-previews" id="lockInfoPreviews"></div>
+    <div class="modal-actions" style="margin-top:6px;">
+      <button class="btn btn-ghost" id="lockInfoCloseBtn">닫기</button>
+      <button class="btn btn-primary" id="lockInfoGoBtn">기본 퍼즐 보러 가기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Unlock Celebration Modal -->
+<div class="modal-backdrop" id="unlockCelebrateModal">
+  <div class="modal-card">
+    <div class="lock-modal-icon" aria-hidden="true">🎉</div>
+    <h3 class="modal-title">히든 테마 잠금 해제!</h3>
+    <p class="modal-sub">기본 퍼즐 24장을 모두 완성했어요!<br>이제 <strong>명소 🗺️</strong>와 <strong>명화 🖼️</strong> 12장이 열렸어요.</p>
+    <div class="celebrate-previews">
+      <button class="celebrate-theme" type="button" data-celebrate-theme="landmarks">
+        <img src="images/lm-eiffel-evening.jpg" alt="명소 테마">
+        <span>🗺️ 명소</span>
+      </button>
+      <button class="celebrate-theme" type="button" data-celebrate-theme="paintings">
+        <img src="images/pt-starry-harbor.jpg" alt="명화 테마">
+        <span>🖼️ 명화</span>
+      </button>
+    </div>
+    <div class="modal-actions" style="margin-top:12px;">
+      <button class="btn btn-ghost" id="celebrateLaterBtn">나중에</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   'use strict';
 
-  const PUZZLES = [
-    { id: 'alpine-lake', title: '알프스 호수와 나룻배', category: '자연 풍경', src: 'images/alpine-lake.jpg' },
-    { id: 'autumn-hanok', title: '가을 단풍 한옥마을', category: '전통 풍경', src: 'images/autumn-hanok.jpg' },
-    { id: 'coastal-lighthouse', title: '노을빛 바닷가 등대', category: '바다 풍경', src: 'images/coastal-lighthouse.jpg' },
-    { id: 'tulip-windmill', title: '튤립 꽃밭과 풍차', category: '꽃과 정원', src: 'images/tulip-windmill.jpg' },
-    { id: 'harbor-town', title: '햇살 가득 항구마을', category: '여행 풍경', src: 'images/harbor-town.jpg' },
-    { id: 'lily-pond', title: '수련 연못의 나무다리', category: '명화 느낌', src: 'images/lily-pond.jpg' },
+  // ---------- Data ----------
+  const THEMES = [
+    {
+      id: 'landscape', name: '풍경', icon: '🌄', hidden: false,
+      desc: '호수, 꽃밭, 마을의 사계절 풍경',
+      puzzles: [
+        { id: 'ls-alpine-lake', title: '알프스 호수와 나룻배', src: 'images/ls-alpine-lake.jpg' },
+        { id: 'ls-coastal-lighthouse', title: '노을빛 바닷가 등대', src: 'images/ls-coastal-lighthouse.jpg' },
+        { id: 'ls-tulip-windmill', title: '튤립 꽃밭과 풍차', src: 'images/ls-tulip-windmill.jpg' },
+        { id: 'ls-lavender-hills', title: '보랏빛 라벤더 언덕', src: 'images/ls-lavender-hills.jpg' },
+        { id: 'ls-jeju-rape', title: '제주 유채꽃과 돌담길', src: 'images/ls-jeju-rape.jpg' },
+        { id: 'ls-snow-village', title: '눈 내린 산골 마을', src: 'images/ls-snow-village.jpg' },
+      ],
+    },
+    {
+      id: 'nature', name: '자연', icon: '🌿', hidden: false,
+      desc: '숲, 폭포, 꽃이 살아있는 자연',
+      puzzles: [
+        { id: 'nt-lily-pond', title: '수련 연못의 나무다리', src: 'images/nt-lily-pond.jpg' },
+        { id: 'nt-bamboo-forest', title: '햇살 드는 대나무 숲', src: 'images/nt-bamboo-forest.jpg' },
+        { id: 'nt-cherry-stream', title: '벚꽃 흩날리는 시냇가', src: 'images/nt-cherry-stream.jpg' },
+        { id: 'nt-autumn-waterfall', title: '단풍 협곡의 폭포', src: 'images/nt-autumn-waterfall.jpg' },
+        { id: 'nt-sunflower-field', title: '파란 하늘과 해바라기 밭', src: 'images/nt-sunflower-field.jpg' },
+        { id: 'nt-moss-valley', title: '아침 안개 낀 초록 계곡', src: 'images/nt-moss-valley.jpg' },
+      ],
+    },
+    {
+      id: 'architecture', name: '건축', icon: '🏛️', hidden: false,
+      desc: '한옥부터 유리 온실까지 멋진 건축',
+      puzzles: [
+        { id: 'ar-autumn-hanok', title: '가을 단풍 한옥마을', src: 'images/ar-autumn-hanok.jpg' },
+        { id: 'ar-harbor-town', title: '햇살 가득 항구마을', src: 'images/ar-harbor-town.jpg' },
+        { id: 'ar-stone-bridge', title: '중세 유럽의 돌다리', src: 'images/ar-stone-bridge.jpg' },
+        { id: 'ar-library-hall', title: '따뜻한 원목 고서 도서관', src: 'images/ar-library-hall.jpg' },
+        { id: 'ar-santorini-lane', title: '하얀 벽과 파란 지붕 골목', src: 'images/ar-santorini-lane.jpg' },
+        { id: 'ar-glass-conservatory', title: '햇빛 쏟아지는 유리 온실', src: 'images/ar-glass-conservatory.jpg' },
+      ],
+    },
+    {
+      id: 'food', name: '음식', icon: '🍽️', hidden: false,
+      desc: '보기만 해도 군침 도는 한 상',
+      puzzles: [
+        { id: 'fd-bibimbap', title: '오색 나물 돌솥 비빔밥', src: 'images/fd-bibimbap.jpg' },
+        { id: 'fd-cafe-brunch', title: '갓 구운 크루아상과 커피', src: 'images/fd-cafe-brunch.jpg' },
+        { id: 'fd-strawberry-cake', title: '생딸기 가득 케이크 티타임', src: 'images/fd-strawberry-cake.jpg' },
+        { id: 'fd-korean-tea', title: '전통 다기와 곶감·약과 한상', src: 'images/fd-korean-tea.jpg' },
+        { id: 'fd-summer-fruits', title: '싱그러운 제철 과일 바구니', src: 'images/fd-summer-fruits.jpg' },
+        { id: 'fd-woodfire-pizza', title: '화덕 마르게리타 피자', src: 'images/fd-woodfire-pizza.jpg' },
+      ],
+    },
+    {
+      id: 'landmarks', name: '명소', icon: '🗺️', hidden: true,
+      desc: '꼭 한번 가 보고 싶은 세계 명소 6곳',
+      puzzles: [
+        { id: 'lm-eiffel-evening', title: '황혼녘 파리 에펠탑과 센강', src: 'images/lm-eiffel-evening.jpg' },
+        { id: 'lm-gyeongbokgung', title: '맑은 가을날 경복궁 근정전', src: 'images/lm-gyeongbokgung.jpg' },
+        { id: 'lm-venice-canal', title: '곤돌라가 흐르는 베네치아 운하', src: 'images/lm-venice-canal.jpg' },
+        { id: 'lm-colosseum-sunset', title: '노을에 물든 로마 콜로세움', src: 'images/lm-colosseum-sunset.jpg' },
+        { id: 'lm-mount-fuji', title: '호수에 비친 설산 후지산', src: 'images/lm-mount-fuji.jpg' },
+        { id: 'lm-golden-gate', title: '안개 위 붉은 금문교', src: 'images/lm-golden-gate.jpg' },
+      ],
+    },
+    {
+      id: 'paintings', name: '명화', icon: '🖼️', hidden: true,
+      desc: '인상파 유화풍의 오리지널 그림 6점',
+      puzzles: [
+        { id: 'pt-starry-harbor', title: '별이 소용돌이치는 밤의 항구', src: 'images/pt-starry-harbor.jpg' },
+        { id: 'pt-waterlily-bridge', title: '빛이 일렁이는 수련과 아치 다리', src: 'images/pt-waterlily-bridge.jpg' },
+        { id: 'pt-sunflower-vase', title: '따뜻한 노란 화병의 해바라기', src: 'images/pt-sunflower-vase.jpg' },
+        { id: 'pt-cafe-terrace', title: '등불 켜진 저녁 노천 카페', src: 'images/pt-cafe-terrace.jpg' },
+        { id: 'pt-wheatfield-cypress', title: '황금빛 밀밭과 사이프러스 나무', src: 'images/pt-wheatfield-cypress.jpg' },
+        { id: 'pt-coastal-cliff', title: '바람 부는 푸른 해안 절벽 산책', src: 'images/pt-coastal-cliff.jpg' },
+      ],
+    },
   ];
 
+  const THEME_BY_ID = new Map(THEMES.map(t => [t.id, t]));
+  const ALL_PUZZLES = [];
+  for (const t of THEMES) {
+    for (const p of t.puzzles) {
+      ALL_PUZZLES.push({ ...p, themeId: t.id, themeName: t.name });
+    }
+  }
+  const PUZZLE_BY_ID = new Map(ALL_PUZZLES.map(p => [p.id, p]));
+  const BASE_THEME_IDS = THEMES.filter(t => !t.hidden).map(t => t.id);
+  const BASE_PUZZLES = ALL_PUZZLES.filter(p => BASE_THEME_IDS.includes(p.themeId));
+  const BASE_TOTAL = BASE_PUZZLES.length; // 24
+
   const DIFFS = {
-    easy: { key: 'easy', label: '하', name: '하 · 쉬움', grid: 3, count: 9 },
-    mid:  { key: 'mid',  label: '중', name: '중 · 보통', grid: 4, count: 16 },
-    hard: { key: 'hard', label: '상', name: '상 · 어려움', grid: 6, count: 36 },
+    easy: { key: 'easy', label: '하', name: '하 · 쉬움', cols: 4, rows: 3, count: 12 },
+    mid:  { key: 'mid',  label: '중', name: '중 · 보통', cols: 6, rows: 4, count: 24 },
+    hard: { key: 'hard', label: '상', name: '상 · 어려움', cols: 8, rows: 6, count: 48 },
+  };
+  const DIFF_KEYS = ['easy', 'mid', 'hard'];
+
+  const REC_PREFIX = 'jigsaw_v2_rec_';
+  const PROGRESS_KEY = 'jigsaw_v2_progress';
+  const PREF_SOUND = 'jigsaw_v2_pref_sound';
+  const PREF_HINT = 'jigsaw_v2_pref_hint';
+  const MIGRATED_KEY = 'jigsaw_v2_migrated';
+  const OLD_ID_MAP = {
+    'alpine-lake': 'ls-alpine-lake',
+    'coastal-lighthouse': 'ls-coastal-lighthouse',
+    'tulip-windmill': 'ls-tulip-windmill',
+    'lily-pond': 'nt-lily-pond',
+    'autumn-hanok': 'ar-autumn-hanok',
+    'harbor-town': 'ar-harbor-town',
   };
 
-  const REC_PREFIX = 'jigsaw_rec_';
-  const SAVE_KEY = 'jigsaw_in_progress';
-  const PREF_SOUND = 'jigsaw_pref_sound';
-  const PREF_HINT = 'jigsaw_pref_hint';
-
-  // State
+  // ---------- State ----------
   let currentTab = 'gallery';
+  let currentThemeId = 'landscape';
   let recordFilter = 'all';
   let activePuzzle = null;
   let activeDiff = null;
   let activeImg = null;
-  let edgeShapes = null; // { h: [row][col], v: [row][col] }
-  let pieces = []; // { index, r, c, placed, isEdge, trayOrder }
+  let edgeShapes = null; // { cols, rows, h: [rows-1][cols], v: [rows][cols-1] }
+  let pieces = []; // { index, r, c, placed, isEdge }
   let selectedIndex = null;
   let showHint = readPref(PREF_HINT, true);
   let soundOn = readPref(PREF_SOUND, true);
@@ -1238,19 +2149,26 @@ body.playing .bottom-nav {
   let elapsedSec = 0;
   let timerId = null;
   let paused = false;
-  let boardSize = 320;
-  let cellSize = 80;
-  let padSize = 20;
+  let boardW = 400;
+  let boardH = 300;
+  let cellW = 100;
+  let cellH = 100;
   let dragState = null;
   let audioCtx = null;
+  let pendingUnlock = false;
+  let celebrateNextAction = null;
+  let lockModalTheme = null;
 
   // Elements
   const mainHeader = document.getElementById('mainHeader');
-  const viewGallery = document.getElementById('view-gallery');
-  const viewRecords = document.getElementById('view-records');
-  const viewPlay = document.getElementById('view-play');
-  const tabGallery = document.getElementById('tabGallery');
-  const tabRecords = document.getElementById('tabRecords');
+  const views = {
+    gallery: document.getElementById('view-gallery'),
+    themes: document.getElementById('view-themes'),
+    progress: document.getElementById('view-progress'),
+    records: document.getElementById('view-records'),
+    play: document.getElementById('view-play'),
+  };
+  const navBtns = Array.from(document.querySelectorAll('.bottom-nav .nav-btn'));
   const puzzleGrid = document.getElementById('puzzleGrid');
   const recordsList = document.getElementById('recordsList');
   const resumeBanner = document.getElementById('resumeBanner');
@@ -1263,7 +2181,9 @@ body.playing .bottom-nav {
   const hudTimer = document.getElementById('hudTimer');
   const trayCount = document.getElementById('trayCount');
   const snapToast = document.getElementById('snapToast');
+  const progressBadge = document.getElementById('progressBadge');
 
+  // ---------- Small helpers ----------
   function readPref(key, fallback) {
     try {
       const v = localStorage.getItem(key);
@@ -1289,6 +2209,7 @@ body.playing .bottom-nav {
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
+  // ---------- Records ----------
   function getRecords() {
     const out = [];
     try {
@@ -1297,7 +2218,7 @@ body.playing .bottom-nav {
         if (!k || !k.startsWith(REC_PREFIX)) continue;
         try {
           const item = JSON.parse(localStorage.getItem(k));
-          if (item && item.puzzleId && DIFFS[item.diff] && typeof item.seconds === 'number') {
+          if (item && PUZZLE_BY_ID.has(item.puzzleId) && DIFFS[item.diff] && typeof item.seconds === 'number') {
             out.push(item);
           }
         } catch {}
@@ -1332,23 +2253,168 @@ body.playing .bottom-nav {
     return best;
   }
 
-  function getSavedProgress() {
+  function getClearedSet(records) {
+    return new Set(records.map(r => r.puzzleId));
+  }
+
+  function countBaseCleared(records) {
+    const cleared = getClearedSet(records);
+    let n = 0;
+    for (const p of BASE_PUZZLES) if (cleared.has(p.id)) n++;
+    return n;
+  }
+
+  function countThemeCleared(themeId, records) {
+    const cleared = getClearedSet(records);
+    const t = THEME_BY_ID.get(themeId);
+    if (!t) return 0;
+    let n = 0;
+    for (const p of t.puzzles) if (cleared.has(p.id)) n++;
+    return n;
+  }
+
+  function isHiddenUnlocked(records) {
+    return countBaseCleared(records) >= BASE_TOTAL;
+  }
+
+  function isThemeLocked(theme, records) {
+    if (!theme.hidden) return false;
+    return !isHiddenUnlocked(records);
+  }
+
+  // Migrate old square-version records (jigsaw_rec_*) once, mapping old ids to v2 ids.
+  function migrateOldRecords() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return null;
+      if (localStorage.getItem(MIGRATED_KEY) === '1') return;
+      const toAdd = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith('jigsaw_rec_')) continue; // does not match 'jigsaw_v2_rec_'
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (!item || !item.puzzleId || !DIFFS[item.diff] || typeof item.seconds !== 'number') continue;
+          const mapped = OLD_ID_MAP[item.puzzleId];
+          if (!mapped) continue;
+          toAdd.push({
+            puzzleId: mapped,
+            diff: item.diff,
+            seconds: item.seconds,
+            completedAt: item.completedAt || new Date().toISOString(),
+          });
+        } catch {}
+      }
+      for (const rec of toAdd) {
+        const ts = new Date(rec.completedAt).getTime() || Date.now();
+        const key = `${REC_PREFIX}${rec.puzzleId}_${rec.diff}_${ts}`;
+        if (localStorage.getItem(key) === null) {
+          localStorage.setItem(key, JSON.stringify(rec));
+        }
+      }
+      localStorage.setItem(MIGRATED_KEY, '1');
+    } catch {}
+  }
+
+  // ---------- Progress (v2: multiple in-progress puzzles) ----------
+  function progressKey(puzzleId, diffKey) {
+    return `${puzzleId}__${diffKey}`;
+  }
+
+  function readProgressMap() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return {};
       const obj = JSON.parse(raw);
-      if (!obj || !obj.puzzleId || !DIFFS[obj.diff]) return null;
-      const p = PUZZLES.find(x => x.id === obj.puzzleId);
-      if (!p) return null;
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
       return obj;
-    } catch { return null; }
+    } catch { return {}; }
+  }
+
+  function writeProgressMap(map) {
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(map)); } catch {}
+  }
+
+  function normalizeEntry(e) {
+    if (!e || typeof e !== 'object') return null;
+    if (!PUZZLE_BY_ID.has(e.puzzleId)) return null;
+    const d = DIFFS[e.diff];
+    if (!d) return null;
+    const count = d.count;
+    if (!Array.isArray(e.placedIndices)) return null;
+    let placed = e.placedIndices.filter(n => Number.isInteger(n) && n >= 0 && n < count);
+    placed = Array.from(new Set(placed));
+    if (placed.length === 0 || placed.length >= count) return null;
+    let order = null;
+    if (Array.isArray(e.trayOrder) && e.trayOrder.length === count) {
+      const seen = new Set();
+      let ok = true;
+      for (const n of e.trayOrder) {
+        if (!Number.isInteger(n) || n < 0 || n >= count || seen.has(n)) { ok = false; break; }
+        seen.add(n);
+      }
+      if (ok) order = e.trayOrder.slice();
+    }
+    if (!order) return null; // trayOrder is required; invalid entry is ignored safely
+    const elapsed = Number.isFinite(e.elapsedSec) ? Math.max(0, e.elapsedSec) : 0;
+    return {
+      puzzleId: e.puzzleId,
+      diff: e.diff,
+      elapsedSec: elapsed,
+      placedIndices: placed,
+      edgeShapes: e.edgeShapes || null,
+      trayOrder: order,
+      updatedAt: typeof e.updatedAt === 'string' ? e.updatedAt : new Date(0).toISOString(),
+    };
+  }
+
+  function getProgressEntry(puzzleId, diffKey) {
+    const map = readProgressMap();
+    const entry = normalizeEntry(map[progressKey(puzzleId, diffKey)]);
+    if (!entry) return null;
+    const d = DIFFS[diffKey];
+    return { ...entry, placedCount: entry.placedIndices.length, pct: Math.round((entry.placedIndices.length / d.count) * 100) };
+  }
+
+  function getInProgressList() {
+    const map = readProgressMap();
+    const out = [];
+    for (const key of Object.keys(map)) {
+      const entry = normalizeEntry(map[key]);
+      if (!entry) continue;
+      const d = DIFFS[entry.diff];
+      const placedCount = entry.placedIndices.length;
+      out.push({
+        ...entry,
+        key,
+        placedCount,
+        pct: Math.round((placedCount / d.count) * 100),
+      });
+    }
+    out.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    return out;
+  }
+
+  function deleteProgress(puzzleId, diffKey) {
+    const map = readProgressMap();
+    const key = progressKey(puzzleId, diffKey);
+    if (key in map) {
+      delete map[key];
+      writeProgressMap(map);
+    }
   }
 
   function saveProgress() {
-    if (!activePuzzle || !activeDiff) return;
+    if (!activePuzzle || !activeDiff || !pieces.length) return;
     const placedIndices = pieces.filter(p => p.placed).map(p => p.index);
-    if (placedIndices.length === activeDiff.count) return;
-    const payload = {
+    const key = progressKey(activePuzzle.id, activeDiff.key);
+    const map = readProgressMap();
+    if (placedIndices.length === 0 || placedIndices.length >= activeDiff.count) {
+      if (key in map) {
+        delete map[key];
+        writeProgressMap(map);
+      }
+      return;
+    }
+    map[key] = {
       puzzleId: activePuzzle.id,
       diff: activeDiff.key,
       elapsedSec,
@@ -1357,14 +2423,10 @@ body.playing .bottom-nav {
       trayOrder: pieces.map(p => p.index),
       updatedAt: new Date().toISOString(),
     };
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(payload)); } catch {}
+    writeProgressMap(map);
   }
 
-  function clearProgress() {
-    try { localStorage.removeItem(SAVE_KEY); } catch {}
-  }
-
-  // Audio (safe for older iOS WebViews without AudioContext)
+  // ---------- Audio (safe for older iOS WebViews without AudioContext) ----------
   function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
     if (!soundOn) return;
     try {
@@ -1399,52 +2461,193 @@ body.playing .bottom-nav {
     playTone(1046.5, 0.42, 'sine', 0.12, 0.36);
   }
 
-  function showToast(msg) {
+  function showToast(msg, ms = 1100) {
     snapToast.textContent = msg;
     snapToast.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => snapToast.classList.remove('show'), 950);
+    showToast._t = setTimeout(() => snapToast.classList.remove('show'), ms);
   }
 
-  // Navigation
+  // ---------- Navigation ----------
   function switchTab(tab) {
     currentTab = tab;
     stopTimer();
     document.body.classList.remove('playing');
     mainHeader.style.display = '';
-    viewGallery.classList.toggle('active', tab === 'gallery');
-    viewRecords.classList.toggle('active', tab === 'records');
-    viewPlay.classList.remove('active');
-    tabGallery.classList.toggle('active', tab === 'gallery');
-    tabRecords.classList.toggle('active', tab === 'records');
+    for (const [key, el] of Object.entries(views)) {
+      el.classList.toggle('active', key === tab);
+    }
+    navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     if (tab === 'gallery') renderGallery();
+    if (tab === 'themes') renderThemes();
+    if (tab === 'progress') renderProgress();
     if (tab === 'records') renderRecords();
+    renderNavBadge();
+    try { window.scrollTo(0, 0); } catch {}
   }
 
-  tabGallery.addEventListener('click', () => switchTab('gallery'));
-  tabRecords.addEventListener('click', () => switchTab('records'));
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
 
-  // Render Gallery
-  function renderGallery() {
-    const records = getRecords();
-    const saved = getSavedProgress();
-    if (saved) {
-      const p = PUZZLES.find(x => x.id === saved.puzzleId);
-      const d = DIFFS[saved.diff];
+  function renderNavBadge() {
+    const n = getInProgressList().length;
+    progressBadge.textContent = String(n);
+    progressBadge.hidden = n === 0;
+  }
+
+  // ---------- Gallery (current theme) ----------
+  function setTheme(themeId) {
+    if (!THEME_BY_ID.has(themeId)) return;
+    currentThemeId = themeId;
+    if (currentTab === 'gallery') renderGallery();
+  }
+
+  function renderThemeChips(records) {
+    const wrap = document.getElementById('themeChips');
+    wrap.innerHTML = '';
+    THEMES.forEach((t) => {
+      const locked = isThemeLocked(t, records);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'theme-chip' + (t.id === currentThemeId ? ' active' : '') + (locked ? ' locked' : '');
+      chip.textContent = locked ? `🔒 ${t.name}` : `${t.icon} ${t.name}`;
+      chip.addEventListener('click', () => setTheme(t.id));
+      wrap.appendChild(chip);
+    });
+    // Keep active chip visible in the horizontal scroller
+    try {
+      const active = wrap.querySelector('.theme-chip.active');
+      if (active) {
+        const target = active.offsetLeft - (wrap.clientWidth - active.clientWidth) / 2;
+        wrap.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+      }
+    } catch {}
+  }
+
+  function renderResumeBanner() {
+    const list = getInProgressList();
+    if (list.length > 0) {
+      const e = list[0];
+      const p = PUZZLE_BY_ID.get(e.puzzleId);
+      const t = THEME_BY_ID.get(p.themeId);
+      const d = DIFFS[e.diff];
       document.getElementById('resumeThumb').src = p.src;
       document.getElementById('resumeTitle').textContent = p.title;
-      document.getElementById('resumeMeta').textContent = `${d.label} (${d.count}조각) · ${saved.placedIndices.length}/${d.count} 완료 · ${formatTime(saved.elapsedSec)}`;
+      document.getElementById('resumeMeta').textContent = `${t.name} · ${d.label} ${d.count}조각 · ${e.placedCount}/${d.count} 조각 · ${e.pct}% 진행 중 · ${formatTime(e.elapsedSec)}`;
+      document.getElementById('resumeBar').style.width = `${e.pct}%`;
       resumeBanner.classList.add('show');
+      if (list.length > 1) {
+        document.getElementById('resumeMeta').textContent += ` (외 ${list.length - 1}개)`;
+      }
     } else {
       resumeBanner.classList.remove('show');
     }
+  }
+
+  function renderLockedPreviews(container, theme) {
+    container.innerHTML = '';
+    for (const p of theme.puzzles) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'locked-preview';
+      btn.setAttribute('aria-label', '잠긴 퍼즐');
+      const img = document.createElement('img');
+      img.src = p.src;
+      img.alt = '';
+      img.loading = 'lazy';
+      const lock = document.createElement('span');
+      lock.textContent = '🔒';
+      btn.appendChild(img);
+      btn.appendChild(lock);
+      btn.addEventListener('click', () => openLockInfoModal(theme));
+      container.appendChild(btn);
+    }
+  }
+
+  function renderGallery() {
+    const records = getRecords();
+    const cleared = getClearedSet(records);
+    const baseCleared = countBaseCleared(records);
+    const theme = THEME_BY_ID.get(currentThemeId) || THEMES[0];
+    const locked = isThemeLocked(theme, records);
+
+    renderResumeBanner();
+    renderThemeChips(records);
+
+    // Hero
+    document.getElementById('heroIcon').textContent = locked ? '🔒' : theme.icon;
+    const heroName = document.getElementById('heroName');
+    heroName.textContent = theme.name;
+    if (theme.hidden) {
+      const tag = document.createElement('span');
+      tag.className = 'hidden-tag';
+      tag.textContent = locked ? '🔒 히든 테마' : '🔓 히든 테마';
+      heroName.appendChild(tag);
+    }
+    document.getElementById('heroDesc').textContent = theme.desc;
+    const themeCleared = countThemeCleared(theme.id, records);
+    const heroCount = document.getElementById('heroCount');
+    const heroBar = document.getElementById('heroBar');
+    const heroSub = document.getElementById('heroSub');
+    if (locked) {
+      heroCount.textContent = '잠김';
+      heroBar.style.width = `${Math.round((baseCleared / BASE_TOTAL) * 100)}%`;
+      heroSub.textContent = `기본 퍼즐 ${baseCleared} / ${BASE_TOTAL} 완료 · ${BASE_TOTAL - baseCleared}장 더 완성하면 열려요`;
+    } else {
+      heroCount.textContent = `${themeCleared}/${theme.puzzles.length}`;
+      heroBar.style.width = `${Math.round((themeCleared / theme.puzzles.length) * 100)}%`;
+      if (themeCleared === theme.puzzles.length) {
+        heroSub.textContent = '이 테마를 모두 완성했어요! 🎉';
+      } else if (baseCleared >= BASE_TOTAL) {
+        heroSub.textContent = `기본 퍼즐 ${BASE_TOTAL} / ${BASE_TOTAL} 완료 · 히든 테마가 열렸어요 🎉`;
+      } else {
+        heroSub.textContent = `기본 퍼즐 ${baseCleared} / ${BASE_TOTAL} 완료 · 히든 테마 해금까지 ${BASE_TOTAL - baseCleared}장 남음`;
+      }
+    }
+
+    const idx = THEMES.findIndex(t => t.id === theme.id);
+    document.getElementById('themeSwitchLabel').textContent = `${idx + 1} / ${THEMES.length}`;
+
+    const sectionRow = document.getElementById('gallerySectionRow');
+    const lockedPanel = document.getElementById('lockedPanel');
+
+    if (locked) {
+      puzzleGrid.style.display = 'none';
+      puzzleGrid.innerHTML = '';
+      sectionRow.style.display = 'none';
+      lockedPanel.classList.add('show');
+      document.getElementById('lockedTitle').textContent = `${theme.name} 테마는 잠겨 있어요`;
+      document.getElementById('lockedDesc').textContent = `기본 테마 4개(총 ${BASE_TOTAL}장)를 한 장씩이라도 모두 완성하면 열려요. 난이도는 아무거나 좋아요.`;
+      document.getElementById('lockedCount').textContent = `${baseCleared} / ${BASE_TOTAL} 완료`;
+      document.getElementById('lockedBar').style.width = `${Math.round((baseCleared / BASE_TOTAL) * 100)}%`;
+      const remain = BASE_TOTAL - baseCleared;
+      document.getElementById('lockedRemain').textContent = remain > 0
+        ? `${remain}장 더 완성하면 열려요! (기본 퍼즐 ${baseCleared + remain} / ${BASE_TOTAL})`
+        : '열렸어요!';
+      renderLockedPreviews(document.getElementById('lockedPreviews'), theme);
+      return;
+    }
+
+    lockedPanel.classList.remove('show');
+    sectionRow.style.display = '';
+    puzzleGrid.style.display = '';
+    document.getElementById('gallerySectionTitle').textContent = `${theme.name} 퍼즐`;
+
+    const inProgress = getInProgressList();
+    const latestByPuzzle = new Map();
+    for (const e of inProgress) {
+      if (!latestByPuzzle.has(e.puzzleId)) latestByPuzzle.set(e.puzzleId, e);
+    }
 
     puzzleGrid.innerHTML = '';
-    for (const p of PUZZLES) {
+    for (const p of theme.puzzles) {
+      const puzzle = PUZZLE_BY_ID.get(p.id);
       const bestEasy = getBestTime(p.id, 'easy', records);
       const bestMid = getBestTime(p.id, 'mid', records);
       const bestHard = getBestTime(p.id, 'hard', records);
-      const anyDone = bestEasy !== null || bestMid !== null || bestHard !== null;
+      const anyDone = cleared.has(p.id);
+      const prog = latestByPuzzle.get(p.id) || null;
 
       const card = document.createElement('button');
       card.type = 'button';
@@ -1457,11 +2660,27 @@ body.playing .bottom-nav {
       img.alt = p.title;
       img.loading = 'lazy';
       photoBox.appendChild(img);
+
       if (anyDone) {
         const stamp = document.createElement('span');
         stamp.className = 'cleared-stamp';
-        stamp.textContent = '완성함';
+        stamp.textContent = '✓ 완성';
         photoBox.appendChild(stamp);
+      }
+
+      if (prog) {
+        const d = DIFFS[prog.diff];
+        const badge = document.createElement('span');
+        badge.className = 'progress-badge';
+        badge.textContent = `${prog.pct}% 진행 중 · ${d.label}`;
+        photoBox.appendChild(badge);
+
+        const barWrap = document.createElement('div');
+        barWrap.className = 'card-progress-bar';
+        const fill = document.createElement('span');
+        fill.style.width = `${prog.pct}%`;
+        barWrap.appendChild(fill);
+        photoBox.appendChild(barWrap);
       }
 
       const meta = document.createElement('div');
@@ -1471,7 +2690,7 @@ body.playing .bottom-nav {
       nameEl.textContent = p.title;
       const catEl = document.createElement('div');
       catEl.className = 'puzzle-cat';
-      catEl.textContent = p.category;
+      catEl.textContent = theme.name;
       meta.appendChild(nameEl);
       meta.appendChild(catEl);
 
@@ -1501,23 +2720,227 @@ body.playing .bottom-nav {
 
       card.appendChild(photoBox);
       card.appendChild(meta);
-      card.addEventListener('click', () => openDiffModal(p));
+      card.addEventListener('click', () => openDiffModal(puzzle));
       puzzleGrid.appendChild(card);
     }
   }
 
-  document.getElementById('resumeBtn').addEventListener('click', () => {
-    const saved = getSavedProgress();
-    if (!saved) return;
-    const p = PUZZLES.find(x => x.id === saved.puzzleId);
-    startGame(p, saved.diff, saved);
+  document.getElementById('prevThemeBtn').addEventListener('click', () => {
+    const idx = THEMES.findIndex(t => t.id === currentThemeId);
+    setTheme(THEMES[(idx - 1 + THEMES.length) % THEMES.length].id);
+  });
+  document.getElementById('nextThemeBtn').addEventListener('click', () => {
+    const idx = THEMES.findIndex(t => t.id === currentThemeId);
+    setTheme(THEMES[(idx + 1) % THEMES.length].id);
   });
 
-  // Render Records
+  document.getElementById('resumeBtn').addEventListener('click', () => {
+    const list = getInProgressList();
+    if (list.length === 0) return;
+    const e = list[0];
+    const p = PUZZLE_BY_ID.get(e.puzzleId);
+    startGame(p, e.diff, e);
+  });
+
+  document.getElementById('lockedInfoBtn').addEventListener('click', () => {
+    const t = THEME_BY_ID.get(currentThemeId);
+    if (t) openLockInfoModal(t);
+  });
+
+  // ---------- All Themes View ----------
+  function renderThemes() {
+    const records = getRecords();
+    const baseCleared = countBaseCleared(records);
+    const unlocked = baseCleared >= BASE_TOTAL;
+    const pct = Math.round((baseCleared / BASE_TOTAL) * 100);
+
+    document.getElementById('unlockSummaryCount').textContent = `${baseCleared} / ${BASE_TOTAL} 완료`;
+    document.getElementById('unlockSummaryBar').style.width = `${pct}%`;
+    document.getElementById('unlockSummarySub').textContent = unlocked
+      ? '🔓 히든 테마 잠금이 풀렸어요! 명소·명화 12장을 즐겨 보세요.'
+      : `기본 테마 24장 중 ${baseCleared}장 완성 · ${BASE_TOTAL - baseCleared}장 남았어요.`;
+
+    const grid = document.getElementById('themeCardGrid');
+    grid.innerHTML = '';
+
+    for (const t of THEMES) {
+      const locked = isThemeLocked(t, records);
+      const clearedCount = countThemeCleared(t.id, records);
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'theme-card' + (locked ? ' locked' : '');
+
+      const top = document.createElement('div');
+      top.className = 'theme-card-top';
+      const icon = document.createElement('span');
+      icon.className = 'theme-card-icon';
+      icon.textContent = locked ? '🔒' : t.icon;
+      const name = document.createElement('span');
+      name.className = 'theme-card-name';
+      name.textContent = t.name;
+      if (t.hidden) {
+        const tag = document.createElement('span');
+        tag.className = 'hidden-tag';
+        tag.textContent = locked ? '잠김' : '열림';
+        name.appendChild(tag);
+      }
+      const count = document.createElement('span');
+      count.className = 'theme-card-count';
+      count.textContent = locked ? '잠김' : `${clearedCount} / ${t.puzzles.length} 완성`;
+      top.appendChild(icon);
+      top.appendChild(name);
+      top.appendChild(count);
+
+      const desc = document.createElement('div');
+      desc.className = 'theme-card-desc';
+      desc.textContent = t.desc;
+
+      card.appendChild(top);
+      card.appendChild(desc);
+
+      if (locked) {
+        const lockLine = document.createElement('div');
+        lockLine.className = 'lock-line';
+        const l = document.createElement('span');
+        l.textContent = '기본 퍼즐';
+        const r = document.createElement('strong');
+        r.textContent = `${baseCleared} / ${BASE_TOTAL} 완료`;
+        lockLine.appendChild(l);
+        lockLine.appendChild(r);
+        card.appendChild(lockLine);
+
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.width = `${pct}%`;
+        bar.appendChild(fill);
+        card.appendChild(bar);
+
+        const foot = document.createElement('div');
+        foot.className = 'theme-card-foot';
+        foot.textContent = `${BASE_TOTAL - baseCleared}장 더 완성하면 열려요!`;
+        card.appendChild(foot);
+      } else {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.width = `${Math.round((clearedCount / t.puzzles.length) * 100)}%`;
+        bar.appendChild(fill);
+        card.appendChild(bar);
+
+        const foot = document.createElement('div');
+        foot.className = 'theme-card-foot';
+        foot.textContent = clearedCount === t.puzzles.length ? '모두 완성했어요 🎉' : '눌러서 퍼즐 보기';
+        card.appendChild(foot);
+      }
+
+      card.addEventListener('click', () => {
+        if (locked) {
+          openLockInfoModal(t);
+        } else {
+          currentThemeId = t.id;
+          switchTab('gallery');
+        }
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  // ---------- In-progress View ----------
+  function renderProgress() {
+    const list = getInProgressList();
+    const container = document.getElementById('progressList');
+    container.innerHTML = '';
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      const strong = document.createElement('strong');
+      strong.textContent = '진행 중인 퍼즐이 없어요';
+      const p = document.createElement('p');
+      p.textContent = '퍼즐을 맞추다가 잠시 나가도 여기에서 몇 %까지 맞췄는지 보고 이어할 수 있어요.';
+      p.style.margin = '0';
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '퍼즐 맞추러 가기';
+      btn.addEventListener('click', () => switchTab('gallery'));
+      empty.appendChild(strong);
+      empty.appendChild(p);
+      empty.appendChild(btn);
+      container.appendChild(empty);
+      return;
+    }
+
+    for (const e of list) {
+      const p = PUZZLE_BY_ID.get(e.puzzleId);
+      const t = THEME_BY_ID.get(p.themeId);
+      const d = DIFFS[e.diff];
+
+      const card = document.createElement('div');
+      card.className = 'progress-card';
+
+      const top = document.createElement('div');
+      top.className = 'progress-card-top';
+
+      const img = document.createElement('img');
+      img.className = 'progress-thumb';
+      img.src = p.src;
+      img.alt = p.title;
+
+      const info = document.createElement('div');
+      info.className = 'progress-info';
+
+      const themeLine = document.createElement('div');
+      themeLine.className = 'progress-theme';
+      themeLine.textContent = `${t.icon} ${t.name} · ${d.label} (${d.count}조각)`;
+
+      const title = document.createElement('h3');
+      title.className = 'progress-title';
+      title.textContent = p.title;
+
+      const line = document.createElement('div');
+      line.className = 'progress-line';
+      const pctEl = document.createElement('strong');
+      pctEl.textContent = `${e.pct}%`;
+      line.appendChild(pctEl);
+      line.appendChild(document.createTextNode(` 진행 중 · ${e.placedCount}/${d.count} 조각 · ${formatTime(e.elapsedSec)}`));
+
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      const fill = document.createElement('div');
+      fill.className = 'bar-fill';
+      fill.style.width = `${e.pct}%`;
+      bar.appendChild(fill);
+
+      info.appendChild(themeLine);
+      info.appendChild(title);
+      info.appendChild(line);
+      info.appendChild(bar);
+
+      top.appendChild(img);
+      top.appendChild(info);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-primary progress-resume-btn';
+      btn.textContent = `▶ ${e.pct}% 이어서 맞추기`;
+      btn.addEventListener('click', () => startGame(p, e.diff, e));
+
+      card.appendChild(top);
+      card.appendChild(btn);
+      container.appendChild(card);
+    }
+  }
+
+  // ---------- Records View ----------
   function renderRecords() {
     const allRecords = getRecords();
-    const uniqueIds = new Set(allRecords.map(r => r.puzzleId));
-    document.getElementById('statUnique').textContent = `${uniqueIds.size}/${PUZZLES.length}`;
+    const cleared = getClearedSet(allRecords);
+    document.getElementById('statUnique').textContent = `${cleared.size}/${ALL_PUZZLES.length}`;
+    document.getElementById('statBase').textContent = `${countBaseCleared(allRecords)}/${BASE_TOTAL}`;
     document.getElementById('statTotal').textContent = `${allRecords.length}회`;
     if (allRecords.length > 0) {
       const fastest = Math.min(...allRecords.map(r => r.seconds));
@@ -1553,9 +2976,10 @@ body.playing .bottom-nav {
     }
 
     for (const r of filtered) {
-      const puzzle = PUZZLES.find(x => x.id === r.puzzleId);
+      const puzzle = PUZZLE_BY_ID.get(r.puzzleId);
       const diff = DIFFS[r.diff];
       if (!puzzle || !diff) continue;
+      const theme = THEME_BY_ID.get(puzzle.themeId);
 
       const card = document.createElement('div');
       card.className = 'record-card';
@@ -1571,6 +2995,10 @@ body.playing .bottom-nav {
       const title = document.createElement('h3');
       title.className = 'record-title';
       title.textContent = puzzle.title;
+
+      const themeEl = document.createElement('div');
+      themeEl.className = 'record-theme';
+      themeEl.textContent = `${theme.icon} ${theme.name}`;
 
       const line = document.createElement('div');
       line.className = 'record-line';
@@ -1591,6 +3019,7 @@ body.playing .bottom-nav {
       dateEl.textContent = formatDate(r.completedAt);
 
       body.appendChild(title);
+      body.appendChild(themeEl);
       body.appendChild(line);
       body.appendChild(dateEl);
 
@@ -1616,7 +3045,7 @@ body.playing .bottom-nav {
     renderRecords();
   });
 
-  // Difficulty Modal
+  // ---------- Difficulty Modal ----------
   const diffModal = document.getElementById('diffModal');
   function openDiffModal(puzzle) {
     const records = getRecords();
@@ -1625,9 +3054,10 @@ body.playing .bottom-nav {
     const list = document.getElementById('diffList');
     list.innerHTML = '';
 
-    for (const key of ['easy', 'mid', 'hard']) {
+    for (const key of DIFF_KEYS) {
       const d = DIFFS[key];
       const best = getBestTime(puzzle.id, key, records);
+      const entry = getProgressEntry(puzzle.id, key);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `diff-btn ${key}`;
@@ -1636,19 +3066,24 @@ body.playing .bottom-nav {
       const strong = document.createElement('strong');
       strong.textContent = d.name;
       const small = document.createElement('small');
-      small.textContent = `${d.grid} × ${d.grid} · 총 ${d.count}조각`;
+      small.textContent = `${d.cols} × ${d.rows} · 총 ${d.count}조각` + (entry ? ` · ${entry.placedCount}/${d.count} 조각` : '');
       left.appendChild(strong);
       left.appendChild(small);
 
       const right = document.createElement('span');
-      right.className = 'diff-best';
-      right.textContent = best !== null ? `최고 ${formatTime(best)}` : '도전 전';
+      right.className = 'diff-best' + (entry ? ' in-progress' : '');
+      if (entry) {
+        right.textContent = `${entry.pct}% 진행 중`;
+      } else {
+        right.textContent = best !== null ? `최고 ${formatTime(best)}` : '도전 전';
+      }
 
       btn.appendChild(left);
       btn.appendChild(right);
       btn.addEventListener('click', () => {
         diffModal.classList.remove('open');
-        startGame(puzzle, key, null);
+        if (entry) startGame(puzzle, key, entry);
+        else startGame(puzzle, key, null);
       });
       list.appendChild(btn);
     }
@@ -1659,115 +3094,126 @@ body.playing .bottom-nav {
     if (e.target === diffModal) diffModal.classList.remove('open');
   });
 
-  // Jigsaw Shape Generation
-  function generateEdgeShapes(grid) {
-    const h = []; // horizontal internal edges: (grid-1) x grid -> bottom edge of row r
-    const v = []; // vertical internal edges: grid x (grid-1) -> right edge of col c
-    for (let r = 0; r < grid - 1; r++) {
+  // ---------- Jigsaw Shape Generation (cols × rows rectangular grid) ----------
+  function generateEdgeShapes(cols, rows) {
+    const h = []; // horizontal internal edges: (rows-1) × cols
+    const v = []; // vertical internal edges: rows × (cols-1)
+    for (let r = 0; r < rows - 1; r++) {
       h[r] = [];
-      for (let c = 0; c < grid; c++) h[r][c] = Math.random() < 0.5 ? 1 : -1;
+      for (let c = 0; c < cols; c++) h[r][c] = Math.random() < 0.5 ? 1 : -1;
     }
-    for (let r = 0; r < grid; r++) {
+    for (let r = 0; r < rows; r++) {
       v[r] = [];
-      for (let c = 0; c < grid - 1; c++) v[r][c] = Math.random() < 0.5 ? 1 : -1;
+      for (let c = 0; c < cols - 1; c++) v[r][c] = Math.random() < 0.5 ? 1 : -1;
     }
-    return { h, v };
+    return { cols, rows, h, v };
   }
 
-  function getPieceEdges(r, c, grid) {
+  function isValidEdgeShapes(es, cols, rows) {
+    if (!es || !Array.isArray(es.h) || !Array.isArray(es.v)) return false;
+    if (es.h.length !== rows - 1 || es.v.length !== rows) return false;
+    for (let r = 0; r < rows - 1; r++) {
+      if (!Array.isArray(es.h[r]) || es.h[r].length !== cols) return false;
+      for (let c = 0; c < cols; c++) if (es.h[r][c] !== 1 && es.h[r][c] !== -1) return false;
+    }
+    for (let r = 0; r < rows; r++) {
+      if (!Array.isArray(es.v[r]) || es.v[r].length !== cols - 1) return false;
+      for (let c = 0; c < cols - 1; c++) if (es.v[r][c] !== 1 && es.v[r][c] !== -1) return false;
+    }
+    return true;
+  }
+
+  function getPieceEdges(r, c, cols, rows) {
     return {
-      top:    r === 0        ? 0 : -edgeShapes.h[r - 1][c],
-      right:  c === grid - 1 ? 0 :  edgeShapes.v[r][c],
-      bottom: r === grid - 1 ? 0 :  edgeShapes.h[r][c],
-      left:   c === 0        ? 0 : -edgeShapes.v[r][c - 1],
+      top:    r === 0         ? 0 : -edgeShapes.h[r - 1][c],
+      right:  c === cols - 1  ? 0 :  edgeShapes.v[r][c],
+      bottom: r === rows - 1  ? 0 :  edgeShapes.h[r][c],
+      left:   c === 0         ? 0 : -edgeShapes.v[r][c - 1],
     };
   }
 
-  // Draw one jigsaw edge along normalized segment (0,0) -> (1,0) with tab dir (-1 inward, 0 flat, +1 outward)
-  function traceJigsawSide(ctx, x1, y1, x2, y2, dir) {
+  // Draw one jigsaw edge along (x1,y1) -> (x2,y2) with tab dir (-1 inward, 0 flat, +1 outward)
+  // and tab depth `thick` (pixels).
+  function traceJigsawSide(ctx, x1, y1, x2, y2, dir, thick) {
     if (dir === 0) {
       ctx.lineTo(x2, y2);
       return;
     }
     const dx = x2 - x1;
     const dy = y2 - y1;
-    const nx = dy;   // outward normal when tracing clockwise around square
-    const ny = -dx;
-    const s = dir;
-
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    // Outward normal for clockwise traversal
+    const nx = uy;
+    const ny = -ux;
+    const s = dir * thick;
     const pt = (t, n) => [x1 + dx * t + nx * n * s, y1 + dy * t + ny * n * s];
 
-    const p1 = pt(0.36, 0.0);
+    const p1 = pt(0.36, 0);
     ctx.lineTo(p1[0], p1[1]);
 
-    // Neck in & round knob
-    const c1 = pt(0.41, -0.02);
-    const c2 = pt(0.33, 0.21);
-    const mid = pt(0.50, 0.22);
+    const c1 = pt(0.41, -0.09);
+    const c2 = pt(0.33, 0.955);
+    const mid = pt(0.50, 1.0);
     ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], mid[0], mid[1]);
 
-    const c3 = pt(0.67, 0.21);
-    const c4 = pt(0.59, -0.02);
-    const p2 = pt(0.64, 0.0);
+    const c3 = pt(0.67, 0.955);
+    const c4 = pt(0.59, -0.09);
+    const p2 = pt(0.64, 0);
     ctx.bezierCurveTo(c3[0], c3[1], c4[0], c4[1], p2[0], p2[1]);
 
     ctx.lineTo(x2, y2);
   }
 
-  function tracePiecePath(ctx, x, y, size, edges) {
+  function tracePiecePath(ctx, x, y, cw, ch, edges, thick) {
     ctx.beginPath();
     ctx.moveTo(x, y);
-    traceJigsawSide(ctx, x, y, x + size, y, edges.top);
-    traceJigsawSide(ctx, x + size, y, x + size, y + size, edges.right);
-    traceJigsawSide(ctx, x + size, y + size, x, y + size, edges.bottom);
-    traceJigsawSide(ctx, x, y + size, x, y, edges.left);
+    traceJigsawSide(ctx, x, y, x + cw, y, edges.top, thick);
+    traceJigsawSide(ctx, x + cw, y, x + cw, y + ch, edges.right, thick);
+    traceJigsawSide(ctx, x + cw, y + ch, x, y + ch, edges.bottom, thick);
+    traceJigsawSide(ctx, x, y + ch, x, y, edges.left, thick);
     ctx.closePath();
   }
 
-  function drawPieceToContext(ctx, piece, targetX, targetY, size, opts = {}) {
-    const grid = activeDiff.grid;
-    const edges = getPieceEdges(piece.r, piece.c, grid);
-    const pad = size * 0.28;
-    const imgSize = activeImg.naturalWidth || 800;
-    const srcCell = imgSize / grid;
-    const srcPad = srcCell * 0.28;
+  function drawPieceToContext(ctx, piece, targetX, targetY, cw, ch, opts = {}) {
+    const cols = activeDiff.cols;
+    const rows = activeDiff.rows;
+    const edges = getPieceEdges(piece.r, piece.c, cols, rows);
+    const thick = 0.22 * Math.min(cw, ch);
+    const imgW = activeImg.naturalWidth || 800;
+    const imgH = activeImg.naturalHeight || 600;
 
     ctx.save();
-    tracePiecePath(ctx, targetX, targetY, size, edges);
+    tracePiecePath(ctx, targetX, targetY, cw, ch, edges, thick);
     ctx.clip();
 
-    // Draw image with generous padding for tabs (clamped cleanly to image bounds)
-    const sx = piece.c * srcCell - srcPad;
-    const sy = piece.r * srcCell - srcPad;
-    const sw = srcCell + srcPad * 2;
-    const sh = srcCell + srcPad * 2;
+    // Draw the whole image shifted so cell (r,c) lands exactly at (targetX, targetY)
     ctx.drawImage(
       activeImg,
-      Math.max(0, sx), Math.max(0, sy),
-      Math.min(imgSize, sx + sw) - Math.max(0, sx),
-      Math.min(imgSize, sy + sh) - Math.max(0, sy),
-      targetX - pad + (Math.max(0, sx) - sx) * (size / srcCell),
-      targetY - pad + (Math.max(0, sy) - sy) * (size / srcCell),
-      (Math.min(imgSize, sx + sw) - Math.max(0, sx)) * (size / srcCell),
-      (Math.min(imgSize, sy + sh) - Math.max(0, sy)) * (size / srcCell)
+      targetX - piece.c * cw,
+      targetY - piece.r * ch,
+      cw * cols,
+      ch * rows
     );
     ctx.restore();
 
     // Crisp subtle bevel stroke
     ctx.save();
-    tracePiecePath(ctx, targetX, targetY, size, edges);
+    tracePiecePath(ctx, targetX, targetY, cw, ch, edges, thick);
+    const scale = Math.max(0.8, Math.min(1.5, Math.min(cw, ch) / 80));
     ctx.strokeStyle = opts.placed ? 'rgba(255,255,255,0.22)' : 'rgba(255,250,240,0.75)';
-    ctx.lineWidth = opts.placed ? 0.9 : 1.8;
+    ctx.lineWidth = (opts.placed ? 0.9 : 1.8) * scale;
     ctx.stroke();
     if (!opts.placed) {
       ctx.strokeStyle = 'rgba(40,28,18,0.45)';
-      ctx.lineWidth = 0.8;
+      ctx.lineWidth = 0.8 * scale;
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  // Game Start
+  // ---------- Game Start ----------
   function startGame(puzzle, diffKey, savedState) {
     activePuzzle = puzzle;
     activeDiff = DIFFS[diffKey];
@@ -1780,34 +3226,43 @@ body.playing .bottom-nav {
     const img = new Image();
     img.onload = () => {
       activeImg = img;
-      const grid = activeDiff.grid;
+      const cols = activeDiff.cols;
+      const rows = activeDiff.rows;
+      const count = activeDiff.count;
 
-      if (savedState && savedState.edgeShapes) {
-        edgeShapes = savedState.edgeShapes;
-        elapsedSec = savedState.elapsedSec || 0;
-        const placedSet = new Set(savedState.placedIndices || []);
-        const order = savedState.trayOrder && savedState.trayOrder.length === grid * grid
-          ? savedState.trayOrder
-          : Array.from({ length: grid * grid }, (_, i) => i);
-        pieces = order.map(idx => {
-          const r = Math.floor(idx / grid);
-          const c = idx % grid;
-          return {
-            index: idx, r, c,
-            placed: placedSet.has(idx),
-            isEdge: r === 0 || c === 0 || r === grid - 1 || c === grid - 1,
-          };
-        });
-      } else {
-        edgeShapes = generateEdgeShapes(grid);
+      let restored = false;
+      if (savedState) {
+        const order = savedState.trayOrder;
+        const placedIndices = savedState.placedIndices || [];
+        if (Array.isArray(order) && order.length === count) {
+          edgeShapes = isValidEdgeShapes(savedState.edgeShapes, cols, rows)
+            ? savedState.edgeShapes
+            : generateEdgeShapes(cols, rows);
+          elapsedSec = savedState.elapsedSec || 0;
+          const placedSet = new Set(placedIndices);
+          pieces = order.map(idx => {
+            const r = Math.floor(idx / cols);
+            const c = idx % cols;
+            return {
+              index: idx, r, c,
+              placed: placedSet.has(idx),
+              isEdge: r === 0 || c === 0 || r === rows - 1 || c === cols - 1,
+            };
+          });
+          restored = true;
+        }
+      }
+
+      if (!restored) {
+        edgeShapes = generateEdgeShapes(cols, rows);
         elapsedSec = 0;
         pieces = [];
-        for (let r = 0; r < grid; r++) {
-          for (let c = 0; c < grid; c++) {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
             pieces.push({
-              index: r * grid + c, r, c,
+              index: r * cols + c, r, c,
               placed: false,
-              isEdge: r === 0 || c === 0 || r === grid - 1 || c === grid - 1,
+              isEdge: r === 0 || c === 0 || r === rows - 1 || c === cols - 1,
             });
           }
         }
@@ -1816,13 +3271,15 @@ body.playing .bottom-nav {
           const j = Math.floor(Math.random() * (i + 1));
           [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
         }
+        // Starting a fresh puzzle clears any old progress for this puzzle+difficulty
+        deleteProgress(puzzle.id, activeDiff.key);
       }
 
       document.body.classList.add('playing');
       mainHeader.style.display = 'none';
-      viewGallery.classList.remove('active');
-      viewRecords.classList.remove('active');
-      viewPlay.classList.add('active');
+      for (const [key, el] of Object.entries(views)) {
+        el.classList.toggle('active', key === 'play');
+      }
 
       resizeBoard();
       renderBoard();
@@ -1830,26 +3287,40 @@ body.playing .bottom-nav {
       updateHUD();
       startTimer();
     };
+    img.onerror = () => {
+      showToast('그림을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', 2400);
+    };
     img.src = puzzle.src;
   }
 
   function resizeBoard() {
     const stage = document.getElementById('boardStage');
-    const maxW = stage.clientWidth - 44;
-    const maxH = stage.clientHeight - 40;
-    boardSize = Math.max(220, Math.min(540, Math.floor(Math.min(maxW, maxH))));
+    let availW = stage.clientWidth - 44;
+    let availH = stage.clientHeight - 44;
+    if (!(availW > 100)) availW = Math.min(window.innerWidth - 44, 720);
+    if (!(availH > 100)) availH = Math.round(window.innerHeight * 0.42);
+
+    let w = Math.min(availW, availH * 4 / 3, 720);
+    let h = w * 3 / 4;
+    if (h > availH) {
+      h = availH;
+      w = h * 4 / 3;
+    }
+    boardW = Math.max(240, Math.floor(w));
+    boardH = Math.max(180, Math.floor(h));
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    boardCanvas.style.width = `${boardSize}px`;
-    boardCanvas.style.height = `${boardSize}px`;
-    boardCanvas.width = Math.round(boardSize * dpr);
-    boardCanvas.height = Math.round(boardSize * dpr);
+    boardCanvas.style.width = `${boardW}px`;
+    boardCanvas.style.height = `${boardH}px`;
+    boardCanvas.width = Math.round(boardW * dpr);
+    boardCanvas.height = Math.round(boardH * dpr);
     bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cellSize = boardSize / activeDiff.grid;
-    padSize = cellSize * 0.28;
+    cellW = boardW / activeDiff.cols;
+    cellH = boardH / activeDiff.rows;
   }
 
   window.addEventListener('resize', () => {
-    if (viewPlay.classList.contains('active') && activeImg) {
+    if (views.play.classList.contains('active') && activeImg) {
       resizeBoard();
       renderBoard();
     }
@@ -1857,25 +3328,27 @@ body.playing .bottom-nav {
 
   function renderBoard(hoverCell = null) {
     if (!activeImg || !activeDiff) return;
-    const grid = activeDiff.grid;
-    bCtx.clearRect(0, 0, boardSize, boardSize);
+    const cols = activeDiff.cols;
+    const rows = activeDiff.rows;
+    bCtx.clearRect(0, 0, boardW, boardH);
 
     // Optional faint ghost hint image
     if (showHint) {
       bCtx.save();
       bCtx.globalAlpha = 0.22;
-      bCtx.drawImage(activeImg, 0, 0, boardSize, boardSize);
+      bCtx.drawImage(activeImg, 0, 0, boardW, boardH);
       bCtx.restore();
     }
 
     // Subtle jigsaw outline guides
     bCtx.save();
-    bCtx.strokeStyle = 'rgba(40, 50, 40, 0.2)';
+    bCtx.strokeStyle = 'rgba(40, 50, 40, 0.22)';
     bCtx.lineWidth = 1;
-    for (let r = 0; r < grid; r++) {
-      for (let c = 0; c < grid; c++) {
-        const edges = getPieceEdges(r, c, grid);
-        tracePiecePath(bCtx, c * cellSize, r * cellSize, cellSize, edges);
+    const guideThick = 0.22 * Math.min(cellW, cellH);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const edges = getPieceEdges(r, c, cols, rows);
+        tracePiecePath(bCtx, c * cellW, r * cellH, cellW, cellH, edges, guideThick);
         bCtx.stroke();
       }
     }
@@ -1883,9 +3356,9 @@ body.playing .bottom-nav {
 
     // Hover slot highlight when dragging or selecting
     if (hoverCell) {
-      const edges = getPieceEdges(hoverCell.r, hoverCell.c, grid);
+      const edges = getPieceEdges(hoverCell.r, hoverCell.c, cols, rows);
       bCtx.save();
-      tracePiecePath(bCtx, hoverCell.c * cellSize, hoverCell.r * cellSize, cellSize, edges);
+      tracePiecePath(bCtx, hoverCell.c * cellW, hoverCell.r * cellH, cellW, cellH, edges, guideThick);
       bCtx.fillStyle = 'rgba(184, 92, 45, 0.26)';
       bCtx.fill();
       bCtx.strokeStyle = 'rgba(184, 92, 45, 0.9)';
@@ -1897,17 +3370,18 @@ body.playing .bottom-nav {
     // Placed pieces
     for (const p of pieces) {
       if (!p.placed) continue;
-      drawPieceToContext(bCtx, p, p.c * cellSize, p.r * cellSize, cellSize, { placed: true });
+      drawPieceToContext(bCtx, p, p.c * cellW, p.r * cellH, cellW, cellH, { placed: true });
     }
 
-    // Clean full image border when finished
-    if (pieces.every(p => p.placed)) {
-      bCtx.drawImage(activeImg, 0, 0, boardSize, boardSize);
+    // Clean full image when finished
+    if (pieces.length > 0 && pieces.every(p => p.placed)) {
+      bCtx.drawImage(activeImg, 0, 0, boardW, boardH);
     }
   }
 
   function renderTray() {
     trayScroll.innerHTML = '';
+    if (!activeDiff) return;
     const unplaced = pieces.filter(p => !p.placed && (!edgeOnly || p.isEdge));
     const totalRemaining = pieces.filter(p => !p.placed).length;
     trayCount.textContent = `남은 조각 ${totalRemaining}`;
@@ -1924,8 +3398,13 @@ body.playing .bottom-nav {
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const box = 76;
-    const drawSize = 48;
-    const offset = (box - drawSize) / 2;
+    const base = 44;
+    const aspect = cellW / cellH;
+    let dcw, dch;
+    if (aspect >= 1) { dcw = base; dch = base / aspect; }
+    else { dch = base; dcw = base * aspect; }
+    const offX = (box - dcw) / 2;
+    const offY = (box - dch) / 2;
 
     for (const p of unplaced) {
       const item = document.createElement('div');
@@ -1939,7 +3418,7 @@ body.playing .bottom-nav {
       c.style.height = `${box}px`;
       const ctx = c.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawPieceToContext(ctx, p, offset, offset, drawSize, { placed: false });
+      drawPieceToContext(ctx, p, offX, offY, dcw, dch, { placed: false });
 
       item.appendChild(c);
       item.addEventListener('pointerdown', (e) => onTrayPointerDown(e, p));
@@ -1947,7 +3426,7 @@ body.playing .bottom-nav {
     }
   }
 
-  // Pointer Drag + Tap-to-Place logic
+  // ---------- Pointer Drag + Tap-to-Place ----------
   function onTrayPointerDown(e, piece) {
     if (paused) return;
     const startX = e.clientX;
@@ -1958,7 +3437,7 @@ body.playing .bottom-nav {
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
       // Start dragging only when pulling upward toward board or moving far
-      if (!dragging && (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx) * 0.7 || Math.hypot(dx, dy) > 22 && dy < -8)) {
+      if (!dragging && ((Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx) * 0.7) || (Math.hypot(dx, dy) > 22 && dy < -8))) {
         dragging = true;
         selectedIndex = piece.index;
         beginDrag(piece, ev.clientX, ev.clientY);
@@ -1994,18 +3473,18 @@ body.playing .bottom-nav {
 
   function beginDrag(piece, clientX, clientY) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const size = cellSize;
-    const pad = Math.ceil(size * 0.34);
-    const cw = Math.ceil(size + pad * 2);
-    dragCanvas.width = Math.round(cw * dpr);
-    dragCanvas.height = Math.round(cw * dpr);
-    dragCanvas.style.width = `${cw}px`;
-    dragCanvas.style.height = `${cw}px`;
+    const pad = Math.ceil(0.22 * Math.min(cellW, cellH)) + 3;
+    const cwCanvas = Math.ceil(cellW + pad * 2);
+    const chCanvas = Math.ceil(cellH + pad * 2);
+    dragCanvas.width = Math.round(cwCanvas * dpr);
+    dragCanvas.height = Math.round(chCanvas * dpr);
+    dragCanvas.style.width = `${cwCanvas}px`;
+    dragCanvas.style.height = `${chCanvas}px`;
     dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    dCtx.clearRect(0, 0, cw, cw);
-    drawPieceToContext(dCtx, piece, pad, pad, size, { placed: false });
+    dCtx.clearRect(0, 0, cwCanvas, chCanvas);
+    drawPieceToContext(dCtx, piece, pad, pad, cellW, cellH, { placed: false });
     dragCanvas.style.display = 'block';
-    dragState = { piece, cw, size, offsetY: -size * 0.55 };
+    dragState = { piece, cwCanvas, chCanvas, offsetY: -cellH * 0.55 };
     updateDrag(clientX, clientY);
   }
 
@@ -2013,19 +3492,19 @@ body.playing .bottom-nav {
     const rect = boardCanvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
-    if (x < -cellSize * 0.4 || y < -cellSize * 0.4 || x > rect.width + cellSize * 0.4 || y > rect.height + cellSize * 0.4) {
+    if (x < -cellW * 0.4 || y < -cellH * 0.4 || x > rect.width + cellW * 0.4 || y > rect.height + cellH * 0.4) {
       return null;
     }
-    const c = Math.max(0, Math.min(activeDiff.grid - 1, Math.floor(x / cellSize)));
-    const r = Math.max(0, Math.min(activeDiff.grid - 1, Math.floor(y / cellSize)));
+    const c = Math.max(0, Math.min(activeDiff.cols - 1, Math.floor(x / cellW)));
+    const r = Math.max(0, Math.min(activeDiff.rows - 1, Math.floor(y / cellH)));
     return { r, c, x, y };
   }
 
   function updateDrag(clientX, clientY) {
     if (!dragState) return;
     const adjY = clientY + dragState.offsetY;
-    dragCanvas.style.left = `${clientX - dragState.cw / 2}px`;
-    dragCanvas.style.top = `${adjY - dragState.cw / 2}px`;
+    dragCanvas.style.left = `${clientX - dragState.cwCanvas / 2}px`;
+    dragCanvas.style.top = `${adjY - dragState.chCanvas / 2}px`;
     const cell = getTargetCell(clientX, adjY);
     renderBoard(cell);
   }
@@ -2040,11 +3519,11 @@ body.playing .bottom-nav {
     const rect = boardCanvas.getBoundingClientRect();
     const px = clientX - rect.left;
     const py = adjY - rect.top;
-    const homeX = (piece.c + 0.5) * cellSize;
-    const homeY = (piece.r + 0.5) * cellSize;
-    const dist = Math.hypot(px - homeX, py - homeY);
+    const homeX = (piece.c + 0.5) * cellW;
+    const homeY = (piece.r + 0.5) * cellH;
+    const distN = Math.hypot((px - homeX) / cellW, (py - homeY) / cellH);
 
-    if (dist <= cellSize * 0.62) {
+    if (distN <= 0.62) {
       placePiece(piece);
     } else {
       renderBoard();
@@ -2060,9 +3539,9 @@ body.playing .bottom-nav {
     const rect = boardCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const homeX = (piece.c + 0.5) * cellSize;
-    const homeY = (piece.r + 0.5) * cellSize;
-    if (Math.hypot(x - homeX, y - homeY) <= cellSize * 0.72) {
+    const homeX = (piece.c + 0.5) * cellW;
+    const homeY = (piece.r + 0.5) * cellH;
+    if (Math.hypot((x - homeX) / cellW, (y - homeY) / cellH) <= 0.72) {
       placePiece(piece);
     } else {
       showToast('다른 자리예요. 다시 골라 보세요!');
@@ -2111,25 +3590,118 @@ body.playing .bottom-nav {
     }
   }
 
+  // ---------- Finishing a puzzle ----------
   function finishGame() {
     stopTimer();
-    clearProgress();
+    deleteProgress(activePuzzle.id, activeDiff.key);
     playWinSound();
 
     const prevRecords = getRecords();
+    const wasUnlocked = isHiddenUnlocked(prevRecords);
     const prevBest = getBestTime(activePuzzle.id, activeDiff.key, prevRecords);
     const rec = saveRecord(activePuzzle.id, activeDiff.key, elapsedSec);
     const isNewRecord = prevBest === null || rec.seconds < prevBest;
+
+    const afterRecords = getRecords();
+    const nowUnlocked = isHiddenUnlocked(afterRecords);
+    const justUnlocked = !wasUnlocked && nowUnlocked;
 
     document.getElementById('winImg').src = activePuzzle.src;
     document.getElementById('winSubtitle').textContent = activePuzzle.title;
     document.getElementById('winDiff').textContent = `${activeDiff.label} · ${activeDiff.count}조각`;
     document.getElementById('winTime').textContent = formatTime(rec.seconds);
     document.getElementById('newRecordBadge').style.display = isNewRecord ? 'inline-block' : 'none';
+
+    const banner = document.getElementById('winUnlockBanner');
+    if (justUnlocked) {
+      banner.style.display = 'block';
+      banner.textContent = `🎉 기본 퍼즐 ${BASE_TOTAL}장을 모두 완성했어요! 히든 테마 「명소 · 명화」가 열렸어요!`;
+    } else {
+      banner.style.display = 'none';
+    }
+    pendingUnlock = justUnlocked;
+
     document.getElementById('winModal').classList.add('open');
+    renderNavBadge();
   }
 
-  // Tool Buttons
+  function handleWinAction(action) {
+    document.getElementById('winModal').classList.remove('open');
+    if (pendingUnlock) {
+      pendingUnlock = false;
+      celebrateNextAction = action || null;
+      document.getElementById('unlockCelebrateModal').classList.add('open');
+      return;
+    }
+    if (action) action();
+  }
+
+  document.getElementById('winRecordsBtn').addEventListener('click', () => handleWinAction(() => switchTab('records')));
+  document.getElementById('winRetryBtn').addEventListener('click', () => handleWinAction(() => startGame(activePuzzle, activeDiff.key, null)));
+  document.getElementById('winGalleryBtn').addEventListener('click', () => handleWinAction(() => switchTab('gallery')));
+
+  document.querySelectorAll('[data-celebrate-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('unlockCelebrateModal').classList.remove('open');
+      celebrateNextAction = null;
+      const themeId = btn.dataset.celebrateTheme;
+      switchTab('gallery');
+      setTheme(themeId);
+    });
+  });
+  document.getElementById('celebrateLaterBtn').addEventListener('click', () => {
+    document.getElementById('unlockCelebrateModal').classList.remove('open');
+    if (celebrateNextAction) {
+      const a = celebrateNextAction;
+      celebrateNextAction = null;
+      a();
+    }
+  });
+
+  // ---------- Locked Theme Info Modal ----------
+  const lockInfoModal = document.getElementById('lockInfoModal');
+  function openLockInfoModal(theme) {
+    const records = getRecords();
+    if (!isThemeLocked(theme, records)) {
+      // Already unlocked: just go there
+      currentThemeId = theme.id;
+      switchTab('gallery');
+      return;
+    }
+    lockModalTheme = theme;
+    const baseCleared = countBaseCleared(records);
+    const remain = BASE_TOTAL - baseCleared;
+    const pct = Math.round((baseCleared / BASE_TOTAL) * 100);
+
+    document.getElementById('lockInfoTitle').textContent = `${theme.icon} ${theme.name} 테마는 아직 잠겨 있어요`;
+    document.getElementById('lockInfoDesc').textContent = `기본 테마 4개(총 ${BASE_TOTAL}장)를 한 장씩이라도 모두 완성하면 열려요. 난이도는 아무거나 좋아요.`;
+    document.getElementById('lockInfoCount').textContent = `${baseCleared} / ${BASE_TOTAL} 완료`;
+    document.getElementById('lockInfoBar').style.width = `${pct}%`;
+    document.getElementById('lockInfoRemain').textContent = remain > 0
+      ? `${remain}장 더 완성하면 「${theme.name}」 테마가 열려요!`
+      : '열렸어요!';
+    renderLockedPreviews(document.getElementById('lockInfoPreviews'), theme);
+    lockInfoModal.classList.add('open');
+  }
+  document.getElementById('lockInfoCloseBtn').addEventListener('click', () => lockInfoModal.classList.remove('open'));
+  lockInfoModal.addEventListener('click', (e) => {
+    if (e.target === lockInfoModal) lockInfoModal.classList.remove('open');
+  });
+  document.getElementById('lockInfoGoBtn').addEventListener('click', () => {
+    lockInfoModal.classList.remove('open');
+    // Go to the first base theme that still has uncleared puzzles (or landscape)
+    const records = getRecords();
+    const cleared = getClearedSet(records);
+    let target = THEMES[0].id;
+    for (const t of THEMES) {
+      if (t.hidden) continue;
+      if (t.puzzles.some(p => !cleared.has(p.id))) { target = t.id; break; }
+    }
+    currentThemeId = target;
+    switchTab('gallery');
+  });
+
+  // ---------- Tool Buttons ----------
   function updateToolButtons() {
     const hBtn = document.getElementById('toggleHintBtn');
     hBtn.classList.toggle('active', showHint);
@@ -2203,27 +3775,25 @@ body.playing .bottom-nav {
   });
   document.getElementById('restartConfirmBtn').addEventListener('click', () => {
     document.getElementById('restartModal').classList.remove('open');
-    clearProgress();
+    deleteProgress(activePuzzle.id, activeDiff.key);
     startGame(activePuzzle, activeDiff.key, null);
   });
 
-  // Win Modal Actions
-  document.getElementById('winRecordsBtn').addEventListener('click', () => {
-    document.getElementById('winModal').classList.remove('open');
-    switchTab('records');
+  // Save progress when leaving / hiding the page
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && views.play.classList.contains('active') && activeImg) {
+      saveProgress();
+    }
   });
-  document.getElementById('winRetryBtn').addEventListener('click', () => {
-    document.getElementById('winModal').classList.remove('open');
-    startGame(activePuzzle, activeDiff.key, null);
-  });
-  document.getElementById('winGalleryBtn').addEventListener('click', () => {
-    document.getElementById('winModal').classList.remove('open');
-    switchTab('gallery');
+  window.addEventListener('pagehide', () => {
+    if (views.play.classList.contains('active') && activeImg) saveProgress();
   });
 
-  // Init
+  // ---------- Init ----------
+  migrateOldRecords();
   updateToolButtons();
   renderGallery();
+  renderNavBadge();
 })();
 </script>
 </body>
