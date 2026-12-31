@@ -118,7 +118,10 @@ html, body {
 
 body.playing {
   overflow: hidden;
-  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .app-shell {
@@ -134,6 +137,7 @@ body.playing .app-shell {
   height: 100dvh;
   min-height: 100dvh;
   padding-bottom: env(safe-area-inset-bottom);
+  overflow: hidden;
 }
 
 /* Header */
@@ -719,6 +723,7 @@ body.playing .app-shell {
 .mini-pill.easy { background: var(--badge-easy-bg); color: var(--badge-easy); }
 .mini-pill.mid { background: var(--badge-mid-bg); color: var(--badge-mid); }
 .mini-pill.hard { background: var(--badge-hard-bg); color: var(--badge-hard); }
+.mini-pill.legacy { background: var(--panel-alt); color: var(--ink-soft); border: 1px solid var(--line); }
 
 /* Locked panel */
 .locked-panel {
@@ -1145,6 +1150,10 @@ body.playing .app-shell {
   border-color: var(--wood);
 }
 
+.filter-btn[hidden] {
+  display: none;
+}
+
 .records-list {
   display: grid;
   grid-template-columns: 1fr;
@@ -1202,6 +1211,10 @@ body.playing .app-shell {
   gap: 6px;
   flex-wrap: wrap;
   margin-bottom: 4px;
+}
+
+.record-line .mini-pill {
+  white-space: nowrap;
 }
 
 .record-time {
@@ -1378,6 +1391,26 @@ body.playing .bottom-nav {
   flex-shrink: 0;
 }
 
+/* Fold6 unfolded width: keep back/HUD/pause/audio on a single compact row so the board gets more height */
+@media (min-width: 600px) {
+  .play-header {
+    flex-wrap: nowrap;
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 10px;
+  }
+  .play-header .audio-toggle-row.play-audio-row {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+  .play-audio-row .audio-toggle {
+    flex: 0 1 auto;
+    padding: 0 12px;
+    min-height: 40px;
+  }
+}
+
 .icon-btn {
   appearance: none;
   border: 1.5px solid rgba(250, 246, 238, 0.25);
@@ -1458,18 +1491,98 @@ body.playing .bottom-nav {
   border-color: var(--wood);
 }
 
+/* Board area: zoom bar + scrollable board viewport (for 108 / 192 pieces on big screens) */
 .board-stage {
   flex: 1;
   min-height: 0;
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  position: relative;
+}
+
+.zoom-bar {
+  flex-shrink: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 12px;
-  position: relative;
+  gap: 8px;
+  padding: 6px 10px 2px;
+}
+
+.zoom-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--panel-alt);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  min-width: 44px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.08s ease, background-color 0.12s ease;
+}
+
+.zoom-btn:active {
+  transform: scale(0.94);
+}
+
+.zoom-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+  box-shadow: none;
+}
+
+.zoom-btn.zoom-reset {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.zoom-label {
+  min-width: 62px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.board-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  padding: 4px 12px 10px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
 }
 
 .board-frame {
   position: relative;
+  flex: 0 0 auto;
+  margin: auto;
   border-radius: 14px;
   padding: 8px;
   background: var(--wood);
@@ -1485,6 +1598,9 @@ body.playing .bottom-nav {
   border-radius: 6px;
   background: var(--felt-deep);
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .tray-section {
@@ -1550,6 +1666,27 @@ body.playing .bottom-nav {
   font-weight: 700;
   font-size: 15px;
   padding: 20px 0;
+}
+
+/* Fold6 unfolded width: taller tray items so 108 / 192 piece thumbnails are easy to grab */
+@media (min-width: 600px) {
+  .tray-section {
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  }
+  .tray-bar {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .tray-scroll {
+    gap: 12px;
+    min-height: 118px;
+    padding: 4px 4px 8px;
+  }
+  .tray-item {
+    width: 96px;
+    height: 96px;
+    border-radius: 14px;
+  }
 }
 
 /* Floating Drag Canvas */
@@ -2011,9 +2148,10 @@ body.playing .bottom-nav {
 
       <div class="filter-row" id="recordFilters">
         <button class="filter-btn active" data-filter="all">전체</button>
-        <button class="filter-btn" data-filter="easy">하 (12조각)</button>
-        <button class="filter-btn" data-filter="mid">중 (24조각)</button>
-        <button class="filter-btn" data-filter="hard">상 (48조각)</button>
+        <button class="filter-btn" data-filter="easy">하 (48조각)</button>
+        <button class="filter-btn" data-filter="medium">중 (108조각)</button>
+        <button class="filter-btn" data-filter="hard">상 (192조각)</button>
+        <button class="filter-btn" data-filter="legacy" id="legacyFilterBtn" hidden>이전 기록</button>
       </div>
 
       <div class="records-list" id="recordsList"></div>
@@ -2025,7 +2163,7 @@ body.playing .bottom-nav {
     <div class="play-header">
       <button class="icon-btn" id="backToListBtn" aria-label="목록으로">← 목록</button>
       <div class="play-hud">
-        <div class="hud-pill" id="hudProgress">0/12</div>
+        <div class="hud-pill" id="hudProgress">0/48</div>
         <div class="hud-pill" id="hudTimer">00:00</div>
       </div>
       <button class="icon-btn" id="pauseBtn" aria-label="일시정지">잠깐</button>
@@ -2043,15 +2181,23 @@ body.playing .bottom-nav {
     </div>
 
     <div class="board-stage" id="boardStage">
-      <div class="board-frame">
-        <canvas id="boardCanvas"></canvas>
+      <div class="zoom-bar" id="zoomBar" role="group" aria-label="보드 확대·축소">
+        <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="축소" title="축소">−</button>
+        <span class="zoom-label" id="zoomLabel" aria-live="polite">100%</span>
+        <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="확대" title="확대">＋</button>
+        <button class="zoom-btn zoom-reset" id="zoomResetBtn" type="button" aria-label="맞추기 1:1" title="맞추기 1:1">1:1</button>
+      </div>
+      <div class="board-scroll" id="boardScroll">
+        <div class="board-frame">
+          <canvas id="boardCanvas"></canvas>
+        </div>
       </div>
     </div>
 
     <div class="tray-section">
       <div class="tray-bar">
         <span id="trayHint">조각을 위로 끌거나, 누른 뒤 빈칸을 누르세요</span>
-        <span id="trayCount">남은 조각 12</span>
+        <span id="trayCount">남은 조각 48</span>
       </div>
       <div class="tray-scroll" id="trayScroll"></div>
     </div>
@@ -2137,7 +2283,7 @@ body.playing .bottom-nav {
     <div class="win-stats">
       <div class="win-stat">
         <span>난이도</span>
-        <strong id="winDiff">하 · 12조각</strong>
+        <strong id="winDiff">하 · 48조각</strong>
       </div>
       <div class="win-stat">
         <span>걸린 시간</span>
@@ -2201,7 +2347,7 @@ body.playing .bottom-nav {
   <div class="modal-card settings-card">
     <div class="lock-modal-icon" aria-hidden="true">⚙️</div>
     <h3 class="modal-title">설정</h3>
-    <p class="modal-sub">날짜가 바뀌어도 진행 상황과 완료 기록은 자동으로 저장돼요. 휴대폰을 바꿀 때나 보관용으로 백업 파일을 저장해 두세요.</p>
+    <p class="modal-sub">난이도: 하 48조각 · 중 108조각 · 상 192조각. 날짜가 바뀌어도 진행 상황과 완료 기록은 자동으로 저장돼요. 휴대폰을 바꿀 때나 보관용으로 백업 파일을 저장해 두세요.</p>
     <div class="backup-summary">
       <div class="backup-summary-main" id="backupSummary">완료 기록 0건 · 진행 중 0건</div>
       <div class="backup-summary-sub" id="backupSummarySub">클리어한 그림 0 / 36장</div>
@@ -2308,15 +2454,37 @@ body.playing .bottom-nav {
   const BASE_PUZZLES = ALL_PUZZLES.filter(p => BASE_THEME_IDS.includes(p.themeId));
   const BASE_TOTAL = BASE_PUZZLES.length; // 24
 
+  // v3 difficulties (exactly 4:3 board every time: 8×6, 12×9, 16×12)
+  // tone = CSS badge palette class (easy=green, mid=orange, hard=red)
   const DIFFS = {
-    easy: { key: 'easy', label: '하', name: '하 · 쉬움', cols: 4, rows: 3, count: 12 },
-    mid:  { key: 'mid',  label: '중', name: '중 · 보통', cols: 6, rows: 4, count: 24 },
-    hard: { key: 'hard', label: '상', name: '상 · 어려움', cols: 8, rows: 6, count: 48 },
+    easy:   { key: 'easy',   label: '하', name: '하 · 쉬움',   cols: 8,  rows: 6,  count: 48,  tone: 'easy', legacy: false },
+    medium: { key: 'medium', label: '중', name: '중 · 도전',   cols: 12, rows: 9,  count: 108, tone: 'mid',  legacy: false },
+    hard:   { key: 'hard',   label: '상', name: '상 · 마스터', cols: 16, rows: 12, count: 192, tone: 'hard', legacy: false },
   };
-  const DIFF_KEYS = ['easy', 'mid', 'hard'];
+  const DIFF_KEYS = ['easy', 'medium', 'hard'];
+
+  // Removed v2 difficulties (12 / 24 pieces). Their records & progress are never deleted —
+  // they stay readable as '이전 기록' with these labels, and old v2 'hard' (8×6, 48) maps to the new easy.
+  const LEGACY_DIFFS = {
+    old12: { key: 'old12', label: '이전', name: '이전 난이도 · 12조각', cols: 4, rows: 3, count: 12, tone: 'legacy', legacy: true },
+    old24: { key: 'old24', label: '이전', name: '이전 난이도 · 24조각', cols: 6, rows: 4, count: 24, tone: 'legacy', legacy: true },
+  };
+  const ALL_DIFFS = Object.assign({}, DIFFS, LEGACY_DIFFS);
+  // v3 record/progress marker: new entries always carry v + cols/rows/count so they can never be
+  // confused with legacy v2 entries that used the same 'easy'/'mid'/'hard' names with other sizes.
+  const REC_V3 = 3;
+  // Shape → difficulty lookup used when reading v2 (unversioned) records / progress saved before v3.
+  const LEGACY_SHAPE_TO_DIFF = [
+    { count: 12,  cols: 4,  rows: 3,  diff: 'old12' },
+    { count: 24,  cols: 6,  rows: 4,  diff: 'old24' },
+    { count: 48,  cols: 8,  rows: 6,  diff: 'easy' },   // old '상' (8×6, 48) becomes the new '하'
+    { count: 108, cols: 12, rows: 9,  diff: 'medium' },
+    { count: 192, cols: 16, rows: 12, diff: 'hard' },
+  ];
 
   const REC_PREFIX = 'jigsaw_v2_rec_';
   const PROGRESS_KEY = 'jigsaw_v2_progress';
+  const PROGRESS_BACKUP_KEY = 'jigsaw_v2_progress_v3_backup'; // pre-migration snapshot, written once
   const PREF_SFX = 'jigsaw_v2_pref_sfx';
   const PREF_BGM = 'jigsaw_v2_pref_bgm';
   const PREF_SOUND_LEGACY = 'jigsaw_v2_pref_sound'; // old single toggle, read once for migration
@@ -2353,6 +2521,22 @@ body.playing .bottom-nav {
   let cellW = 100;
   let cellH = 100;
   let dragState = null;
+  // ----- v3 rendering / zoom state -----
+  const ZOOM_STEPS = [1, 1.5, 2, 2.5, 3];
+  const MAX_BOARD_SCALE = 3; // cap on canvas backing scale (memory / perf on fold6)
+  let zoom = 1;
+  let boardScale = 1;        // logical board px → canvas backing px
+  let bgLayer = null;        // offscreen canvas: hint + slot guides + placed pieces
+  let bgLayerDirty = true;
+  let pieceCache = new Map(); // index → offscreen canvas bitmap of the piece (board scale)
+  let pieceCacheSig = '';
+  let trayBuiltFor = null;   // pieces array the tray DOM was built for
+  let trayBuiltBox = 0;      // tray box size (px) the tray DOM was built with
+  let trayItemEls = new Map();
+  let trayEmptyEl = null;
+  let trayObserver = null;
+  let boardPress = null;     // pointerdown tracker on the board (tap vs pan)
+  let scrollAdjustTarget = null;
   let audioCtx = null;
   let bgmBus = null;
   let bgmFilter = null;
@@ -2381,6 +2565,12 @@ body.playing .bottom-nav {
   const bCtx = boardCanvas.getContext('2d');
   const dragCanvas = document.getElementById('dragCanvas');
   const dCtx = dragCanvas.getContext('2d');
+  const boardScroll = document.getElementById('boardScroll');
+  const boardStage = document.getElementById('boardStage');
+  const zoomLabel = document.getElementById('zoomLabel');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const zoomResetBtn = document.getElementById('zoomResetBtn');
   const trayScroll = document.getElementById('trayScroll');
   const hudProgress = document.getElementById('hudProgress');
   const hudTimer = document.getElementById('hudTimer');
@@ -2415,37 +2605,92 @@ body.playing .bottom-nav {
   }
 
   // ---------- Records ----------
+  function isV3Meta(obj) {
+    return !!obj && typeof obj === 'object' && (obj.v === REC_V3 || obj.format === 'v3');
+  }
+
+  function hasShapeMeta(obj) {
+    return !!obj && typeof obj === 'object' && typeof obj.count === 'number' && typeof obj.cols === 'number' && typeof obj.rows === 'number';
+  }
+
+  // Normalizes any stored / backed-up record into the v3 shape without touching localStorage:
+  //  - v3 records (v:3 or cols/rows/count): diff must match its exact shape
+  //  - v2 records (no shape metadata): old 상 hard(8×6,48) → new 하 easy; old easy(12)/mid(24) → legacy old12/old24
+  function normalizeRecord(item) {
+    if (!item || typeof item !== 'object') return null;
+    if (typeof item.puzzleId !== 'string' || !PUZZLE_BY_ID.has(item.puzzleId)) return null;
+    if (typeof item.seconds !== 'number' || !Number.isFinite(item.seconds) || item.seconds <= 0) return null;
+    if (typeof item.completedAt !== 'string' || !Number.isFinite(Date.parse(item.completedAt))) return null;
+    const seconds = Math.max(1, Math.round(item.seconds));
+
+    if (isV3Meta(item) || hasShapeMeta(item)) {
+      const d = ALL_DIFFS[item.diff];
+      if (!d) return null;
+      if (typeof item.count === 'number' && item.count !== d.count) return null;
+      if (typeof item.cols === 'number' && item.cols !== d.cols) return null;
+      if (typeof item.rows === 'number' && item.rows !== d.rows) return null;
+      return {
+        puzzleId: item.puzzleId, diff: d.key, cols: d.cols, rows: d.rows, count: d.count,
+        seconds, completedAt: item.completedAt, v: REC_V3, legacy: !!d.legacy,
+      };
+    }
+
+    // Legacy v2 records (no shape fields): old easy=4×3(12), mid=6×4(24), hard=8×6(48)
+    if (item.diff === 'hard') {
+      const d = DIFFS.easy;
+      return { puzzleId: item.puzzleId, diff: d.key, cols: d.cols, rows: d.rows, count: d.count, seconds, completedAt: item.completedAt, v: REC_V3, migratedFrom: 'v2:hard', legacy: false };
+    }
+    if (item.diff === 'mid') {
+      const d = LEGACY_DIFFS.old24;
+      return { puzzleId: item.puzzleId, diff: d.key, cols: d.cols, rows: d.rows, count: d.count, seconds, completedAt: item.completedAt, v: REC_V3, migratedFrom: 'v2:mid', legacy: true };
+    }
+    if (item.diff === 'easy') {
+      const d = LEGACY_DIFFS.old12;
+      return { puzzleId: item.puzzleId, diff: d.key, cols: d.cols, rows: d.rows, count: d.count, seconds, completedAt: item.completedAt, v: REC_V3, migratedFrom: 'v2:easy', legacy: true };
+    }
+    return null;
+  }
+
   function getRecords() {
-    const out = [];
+    const byKey = new Map();
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k || !k.startsWith(REC_PREFIX)) continue;
         try {
-          const item = JSON.parse(localStorage.getItem(k));
-          if (item && PUZZLE_BY_ID.has(item.puzzleId) && DIFFS[item.diff] && typeof item.seconds === 'number') {
-            out.push(item);
-          }
+          const rec = normalizeRecord(JSON.parse(localStorage.getItem(k)));
+          if (!rec) continue;
+          // Deduplicate logically identical completions (e.g. an old v2 'hard' record + a migrated easy twin)
+          const dk = `${rec.puzzleId}|${rec.diff}|${Date.parse(rec.completedAt)}`;
+          const prev = byKey.get(dk);
+          if (!prev || rec.seconds < prev.seconds) byKey.set(dk, rec);
         } catch {}
       }
     } catch {}
+    const out = Array.from(byKey.values());
     out.sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
     return out;
   }
 
   function saveRecord(puzzleId, diffKey, seconds) {
+    const d = DIFFS[diffKey];
+    if (!d) return null;
     const ts = Date.now();
     const key = `${REC_PREFIX}${puzzleId}_${diffKey}_${ts}`;
     const payload = {
       puzzleId,
       diff: diffKey,
+      v: REC_V3,
+      cols: d.cols,
+      rows: d.rows,
+      count: d.count,
       seconds: Math.max(1, Math.round(seconds)),
       completedAt: new Date(ts).toISOString(),
     };
     try {
       localStorage.setItem(key, JSON.stringify(payload));
     } catch {}
-    return payload;
+    return { ...payload, legacy: false };
   }
 
   function getBestTime(puzzleId, diffKey, records) {
@@ -2497,22 +2742,27 @@ body.playing .bottom-nav {
         if (!k || !k.startsWith('jigsaw_rec_')) continue; // does not match 'jigsaw_v2_rec_'
         try {
           const item = JSON.parse(localStorage.getItem(k));
-          if (!item || !item.puzzleId || !DIFFS[item.diff] || typeof item.seconds !== 'number') continue;
+          if (!item || !item.puzzleId || typeof item.seconds !== 'number') continue;
           const mapped = OLD_ID_MAP[item.puzzleId];
           if (!mapped) continue;
-          toAdd.push({
+          const rec = normalizeRecord({
             puzzleId: mapped,
             diff: item.diff,
+            cols: item.cols, rows: item.rows, count: item.count, v: item.v,
             seconds: item.seconds,
             completedAt: item.completedAt || new Date().toISOString(),
           });
+          if (rec) toAdd.push(rec);
         } catch {}
       }
       for (const rec of toAdd) {
         const ts = new Date(rec.completedAt).getTime() || Date.now();
         const key = `${REC_PREFIX}${rec.puzzleId}_${rec.diff}_${ts}`;
         if (localStorage.getItem(key) === null) {
-          localStorage.setItem(key, JSON.stringify(rec));
+          localStorage.setItem(key, JSON.stringify({
+            puzzleId: rec.puzzleId, diff: rec.diff, v: REC_V3, cols: rec.cols, rows: rec.rows, count: rec.count,
+            seconds: rec.seconds, completedAt: rec.completedAt,
+          }));
         }
       }
       localStorage.setItem(MIGRATED_KEY, '1');
@@ -2538,10 +2788,37 @@ body.playing .bottom-nav {
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(map)); } catch {}
   }
 
+  // Determines which difficulty a stored / backed-up progress entry belongs to.
+  // v3 entries carry cols/rows/count; v2 entries used other sizes under the same names (easy=12, mid=24, hard=48),
+  // so v2 entries are classified by their actual shape and old 8×6(48) 'hard' maps to the new easy.
+  function progressEntryShape(e) {
+    if (!e || typeof e !== 'object') return null;
+    if (isV3Meta(e) || (typeof e.count === 'number' && typeof e.cols === 'number' && typeof e.rows === 'number')) {
+      const d = ALL_DIFFS[e.diff];
+      if (!d) return null;
+      if (typeof e.count === 'number' && e.count !== d.count) return null;
+      if (typeof e.cols === 'number' && e.cols !== d.cols) return null;
+      if (typeof e.rows === 'number' && e.rows !== d.rows) return null;
+      return d;
+    }
+    if (e.edgeShapes && typeof e.edgeShapes === 'object' && typeof e.edgeShapes.cols === 'number' && typeof e.edgeShapes.rows === 'number') {
+      const byShape = LEGACY_SHAPE_TO_DIFF.find(s => s.cols === e.edgeShapes.cols && s.rows === e.edgeShapes.rows);
+      return byShape ? ALL_DIFFS[byShape.diff] : null;
+    }
+    if (Array.isArray(e.trayOrder)) {
+      const byLen = LEGACY_SHAPE_TO_DIFF.find(s => s.count === e.trayOrder.length);
+      return byLen ? ALL_DIFFS[byLen.diff] : null;
+    }
+    if (e.diff === 'hard') return DIFFS.easy;
+    if (e.diff === 'mid') return LEGACY_DIFFS.old24;
+    if (e.diff === 'easy') return LEGACY_DIFFS.old12;
+    return null;
+  }
+
   function normalizeEntry(e) {
     if (!e || typeof e !== 'object') return null;
     if (!PUZZLE_BY_ID.has(e.puzzleId)) return null;
-    const d = DIFFS[e.diff];
+    const d = progressEntryShape(e);
     if (!d) return null;
     const count = d.count;
     if (!Array.isArray(e.placedIndices)) return null;
@@ -2560,35 +2837,84 @@ body.playing .bottom-nav {
     }
     if (!order) return null; // trayOrder is required; invalid entry is ignored safely
     const elapsed = Number.isFinite(e.elapsedSec) ? Math.max(0, e.elapsedSec) : 0;
+    const shapesOk = isValidEdgeShapes(e.edgeShapes, d.cols, d.rows);
     return {
       puzzleId: e.puzzleId,
-      diff: e.diff,
+      diff: d.key,
+      v: REC_V3,
+      cols: d.cols,
+      rows: d.rows,
+      count: d.count,
+      legacy: !!d.legacy,
       elapsedSec: elapsed,
       placedIndices: placed,
-      edgeShapes: e.edgeShapes || null,
+      edgeShapes: shapesOk ? e.edgeShapes : null,
       trayOrder: order,
       updatedAt: typeof e.updatedAt === 'string' ? e.updatedAt : new Date(0).toISOString(),
     };
   }
 
+  // Returns a canonical progress map: keys = `${puzzleId}__${diffKey}` (incl. old12/old24 for preserved legacy entries).
+  function canonicalizeProgressMap(rawMap) {
+    const out = {};
+    const src = rawMap && typeof rawMap === 'object' && !Array.isArray(rawMap) ? rawMap : {};
+    for (const key of Object.keys(src)) {
+      const e = normalizeEntry(src[key]);
+      if (!e) {
+        // keep unrecognized raw entries untouched so no data is ever lost
+        if (!(key in out)) out[key] = src[key];
+        continue;
+      }
+      const ck = progressKey(e.puzzleId, e.diff);
+      const cur = out[ck] ? normalizeEntry(out[ck]) : null;
+      if (!cur || isBetterProgress(e, cur)) out[ck] = e;
+    }
+    return out;
+  }
+
+  // Lossless migration of jigsaw_v2_progress in place:
+  //  - old 8×6(48) 'hard' progress → new easy (하 48조각), resumable right away
+  //  - old 12/24 'easy'/'mid' progress → kept under old12/old24 keys (not resumable now, never deleted)
+  //  - the original JSON is snapshotted once in jigsaw_v2_progress_v3_backup before the rewrite
+  function migrateProgressMap() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return false;
+      let obj;
+      try { obj = JSON.parse(raw); } catch { return false; }
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+      const canonical = canonicalizeProgressMap(obj);
+      if (JSON.stringify(canonical) === JSON.stringify(obj)) return false;
+      if (localStorage.getItem(PROGRESS_BACKUP_KEY) === null) {
+        try { localStorage.setItem(PROGRESS_BACKUP_KEY, raw); } catch {}
+      }
+      writeProgressMap(canonical);
+      return true;
+    } catch { return false; }
+  }
+
   function getProgressEntry(puzzleId, diffKey) {
-    const map = readProgressMap();
-    const entry = normalizeEntry(map[progressKey(puzzleId, diffKey)]);
-    if (!entry) return null;
-    const d = DIFFS[diffKey];
-    return { ...entry, placedCount: entry.placedIndices.length, pct: Math.round((entry.placedIndices.length / d.count) * 100) };
+    const hit = getInProgressList().find(e => e.puzzleId === puzzleId && e.diff === diffKey);
+    return hit || null;
   }
 
   function getInProgressList() {
     const map = readProgressMap();
-    const out = [];
+    const best = new Map();
     for (const key of Object.keys(map)) {
       const entry = normalizeEntry(map[key]);
       if (!entry) continue;
-      const d = DIFFS[entry.diff];
-      const placedCount = entry.placedIndices.length;
+      if (entry.legacy || !DIFFS[entry.diff]) continue; // old 12/24 piece difficulties were removed; kept in storage/backup only
+      const ck = progressKey(entry.puzzleId, entry.diff);
+      const cur = best.get(ck);
+      if (!cur || isBetterProgress(entry, cur)) best.set(ck, entry);
+    }
+    const out = [];
+    for (const [key, e] of best) {
+      const d = DIFFS[e.diff];
+      const placedCount = e.placedIndices.length;
       out.push({
-        ...entry,
+        ...e,
         key,
         placedCount,
         pct: Math.round((placedCount / d.count) * 100),
@@ -2599,7 +2925,7 @@ body.playing .bottom-nav {
   }
 
   function deleteProgress(puzzleId, diffKey) {
-    const map = readProgressMap();
+    const map = canonicalizeProgressMap(readProgressMap());
     const key = progressKey(puzzleId, diffKey);
     if (key in map) {
       delete map[key];
@@ -2611,7 +2937,7 @@ body.playing .bottom-nav {
     if (!activePuzzle || !activeDiff || !pieces.length) return;
     const placedIndices = pieces.filter(p => p.placed).map(p => p.index);
     const key = progressKey(activePuzzle.id, activeDiff.key);
-    const map = readProgressMap();
+    const map = canonicalizeProgressMap(readProgressMap());
     if (placedIndices.length === 0 || placedIndices.length >= activeDiff.count) {
       if (key in map) {
         delete map[key];
@@ -2622,6 +2948,10 @@ body.playing .bottom-nav {
     map[key] = {
       puzzleId: activePuzzle.id,
       diff: activeDiff.key,
+      v: REC_V3,
+      cols: activeDiff.cols,
+      rows: activeDiff.rows,
+      count: activeDiff.count,
       elapsedSec,
       placedIndices,
       edgeShapes,
@@ -3070,7 +3400,7 @@ body.playing .bottom-nav {
     for (const p of theme.puzzles) {
       const puzzle = PUZZLE_BY_ID.get(p.id);
       const bestEasy = getBestTime(p.id, 'easy', records);
-      const bestMid = getBestTime(p.id, 'mid', records);
+      const bestMid = getBestTime(p.id, 'medium', records);
       const bestHard = getBestTime(p.id, 'hard', records);
       const anyDone = cleared.has(p.id);
       const prog = latestByPuzzle.get(p.id) || null;
@@ -3368,16 +3698,33 @@ body.playing .bottom-nav {
     document.getElementById('statUnique').textContent = `${cleared.size}/${ALL_PUZZLES.length}`;
     document.getElementById('statBase').textContent = `${countBaseCleared(allRecords)}/${BASE_TOTAL}`;
     document.getElementById('statTotal').textContent = `${allRecords.length}회`;
-    if (allRecords.length > 0) {
-      const fastest = Math.min(...allRecords.map(r => r.seconds));
+    // 최단 기록 is measured on current difficulties (하/중/상) so old 12조각 records don't mask it
+    const currentRecords = allRecords.filter(r => !r.legacy);
+    if (currentRecords.length > 0) {
+      const fastest = Math.min(...currentRecords.map(r => r.seconds));
       document.getElementById('statFastest').textContent = formatTime(fastest);
     } else {
       document.getElementById('statFastest').textContent = '--:--';
     }
 
+    const legacyCount = allRecords.filter(r => r.legacy).length;
+    const legacyFilterBtn = document.getElementById('legacyFilterBtn');
+    if (legacyFilterBtn) {
+      legacyFilterBtn.hidden = legacyCount === 0;
+      legacyFilterBtn.textContent = legacyCount > 0 ? `이전 기록 (${legacyCount})` : '이전 기록';
+    }
+    if (recordFilter === 'legacy' && legacyCount === 0) {
+      recordFilter = 'all';
+      document.querySelectorAll('#recordFilters .filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === 'all');
+      });
+    }
+
     const filtered = recordFilter === 'all'
       ? allRecords
-      : allRecords.filter(r => r.diff === recordFilter);
+      : recordFilter === 'legacy'
+        ? allRecords.filter(r => r.legacy)
+        : allRecords.filter(r => r.diff === recordFilter);
 
     recordsList.innerHTML = '';
     if (filtered.length === 0) {
@@ -3386,7 +3733,9 @@ body.playing .bottom-nav {
       const strong = document.createElement('strong');
       strong.textContent = allRecords.length === 0
         ? '아직 완성한 퍼즐이 없어요'
-        : '해당 난이도 기록이 아직 없어요';
+        : recordFilter === 'legacy'
+          ? '이전 난이도 기록이 없어요'
+          : '해당 난이도 기록이 아직 없어요';
       const p = document.createElement('p');
       p.textContent = '퍼즐을 완성하면 그림과 시간이 여기에 차곡차곡 저장돼요.';
       p.style.margin = '0';
@@ -3403,12 +3752,12 @@ body.playing .bottom-nav {
 
     for (const r of filtered) {
       const puzzle = PUZZLE_BY_ID.get(r.puzzleId);
-      const diff = DIFFS[r.diff];
+      const diff = ALL_DIFFS[r.diff];
       if (!puzzle || !diff) continue;
       const theme = THEME_BY_ID.get(puzzle.themeId);
 
       const card = document.createElement('div');
-      card.className = 'record-card';
+      card.className = 'record-card' + (diff.legacy ? ' legacy-record' : '');
 
       const img = document.createElement('img');
       img.className = 'record-thumb';
@@ -3430,8 +3779,10 @@ body.playing .bottom-nav {
       line.className = 'record-line';
 
       const badge = document.createElement('span');
-      badge.className = `mini-pill ${diff.key}`;
-      badge.textContent = `${diff.label} · ${diff.count}조각`;
+      badge.className = `mini-pill ${diff.tone}`;
+      badge.textContent = diff.legacy
+        ? `이전 기록 · ${diff.count}조각`
+        : `${diff.label} · ${diff.count}조각`;
 
       const timeEl = document.createElement('span');
       timeEl.className = 'record-time';
@@ -3451,8 +3802,13 @@ body.playing .bottom-nav {
 
       const retryBtn = document.createElement('button');
       retryBtn.className = 'btn btn-wood btn-small';
-      retryBtn.textContent = '재도전';
-      retryBtn.addEventListener('click', () => startGame(puzzle, diff.key, null));
+      if (diff.legacy) {
+        retryBtn.textContent = '새 난이도로';
+        retryBtn.addEventListener('click', () => openDiffModal(puzzle));
+      } else {
+        retryBtn.textContent = '재도전';
+        retryBtn.addEventListener('click', () => startGame(puzzle, diff.key, null));
+      }
 
       card.appendChild(img);
       card.appendChild(body);
@@ -3473,7 +3829,8 @@ body.playing .bottom-nav {
 
   // ---------- Settings · Backup (내보내기 / 불러오기) ----------
   const BACKUP_APP = 'byungyoung-jigsaw-puzzle';
-  const BACKUP_VERSION = 1;
+  const BACKUP_VERSION = 2; // v2 backup = v3 difficulties (easy 8×6 / medium 12×9 / hard 16×12); old v1 backups are still read
+  const BACKUP_LEGACY_DIFF = { old12: true, old24: true }; // kept for readability of old records in backups
   const settingsModal = document.getElementById('settingsModal');
   const settingsCloseBtn = document.getElementById('settingsCloseBtn');
   const openSettingsBtn = document.getElementById('openSettingsBtn');
@@ -3509,11 +3866,16 @@ body.playing .bottom-nav {
     const records = getRecords().map(r => ({
       puzzleId: r.puzzleId,
       diff: r.diff,
+      v: REC_V3,
+      cols: r.cols,
+      rows: r.rows,
+      count: r.count,
       seconds: Math.max(1, Math.round(r.seconds)),
       completedAt: r.completedAt,
+      ...(r.legacy ? { legacy: true } : {}),
     }));
     const progress = {};
-    const map = readProgressMap();
+    const map = canonicalizeProgressMap(readProgressMap());
     for (const key of Object.keys(map)) {
       const e = normalizeEntry(map[key]);
       if (e) progress[progressKey(e.puzzleId, e.diff)] = e;
@@ -3557,13 +3919,9 @@ body.playing .bottom-nav {
     }
   }
 
+  // Accepts both v3 backups and old v1/v2 backups (old diff names are normalized: hard→easy 48, easy/mid→legacy 12/24).
   function isValidBackupRecord(r) {
-    if (!r || typeof r !== 'object') return false;
-    if (typeof r.puzzleId !== 'string' || !PUZZLE_BY_ID.has(r.puzzleId)) return false;
-    if (typeof r.diff !== 'string' || !DIFFS[r.diff]) return false;
-    if (typeof r.seconds !== 'number' || !Number.isFinite(r.seconds) || r.seconds <= 0) return false;
-    if (typeof r.completedAt !== 'string' || !Number.isFinite(Date.parse(r.completedAt))) return false;
-    return true;
+    return !!normalizeRecord(r);
   }
 
   // Validates a parsed backup and plans the merge — never touches localStorage.
@@ -3581,12 +3939,18 @@ body.playing .bottom-nav {
         return { ok: false, error: '백업 파일의 완료 기록 형식이 올바르지 않아요. 기존 기록은 그대로 두었어요.' };
       }
       for (const r of data.records) {
-        if (!isValidBackupRecord(r)) continue;
+        const rec = normalizeRecord(r);
+        if (!rec) continue;
         records.push({
-          puzzleId: r.puzzleId,
-          diff: r.diff,
-          seconds: Math.max(1, Math.round(r.seconds)),
-          completedAt: new Date(Date.parse(r.completedAt)).toISOString(),
+          puzzleId: rec.puzzleId,
+          diff: rec.diff,
+          v: REC_V3,
+          cols: rec.cols,
+          rows: rec.rows,
+          count: rec.count,
+          seconds: rec.seconds,
+          completedAt: new Date(Date.parse(rec.completedAt)).toISOString(),
+          ...(rec.legacy ? { legacy: true } : {}),
         });
       }
     }
@@ -3626,44 +3990,43 @@ body.playing .bottom-nav {
   }
 
   function applyRestore(plan) {
-    // 1) 완료 기록: 같은 퍼즐·난이도·완성 시각이면 더 빠른(좋은) 기록을 남겨요.
-    const existing = new Map();
+    // 1) 완료 기록: 같은 퍼즐·난이도·완성 시각(logical key)이면 더 빠른(좋은) 기록을 남겨요.
+    const recStorageKey = (rec) => `${REC_PREFIX}${rec.puzzleId}_${rec.diff}_${Date.parse(rec.completedAt)}`;
+    const recLogicalKey = (rec) => `${rec.puzzleId}|${rec.diff}|${Date.parse(rec.completedAt)}`;
+    const existing = new Map(); // logical key -> normalized record
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k || !k.startsWith(REC_PREFIX)) continue;
         try {
-          const item = JSON.parse(localStorage.getItem(k));
-          if (isValidBackupRecord(item)) {
-            existing.set(k, {
-              puzzleId: item.puzzleId,
-              diff: item.diff,
-              seconds: Math.max(1, Math.round(item.seconds)),
-              completedAt: item.completedAt,
-            });
-          }
+          const rec = normalizeRecord(JSON.parse(localStorage.getItem(k)));
+          if (!rec) continue;
+          const lk = recLogicalKey(rec);
+          const prev = existing.get(lk);
+          if (!prev || rec.seconds < prev.seconds) existing.set(lk, rec);
         } catch {}
       }
     } catch {}
 
-    const merged = new Map();
-    for (const rec of plan.records) {
-      const ts = Date.parse(rec.completedAt);
-      const key = `${REC_PREFIX}${rec.puzzleId}_${rec.diff}_${ts}`;
-      const prev = merged.get(key) || existing.get(key);
-      if (!prev || rec.seconds < prev.seconds) merged.set(key, rec);
-    }
     const recordWrites = [];
     let addedRecords = 0;
     let improvedRecords = 0;
-    for (const [key, rec] of merged) {
-      const base = existing.get(key);
-      if (!base) { recordWrites.push([key, rec]); addedRecords++; }
-      else if (rec.seconds < base.seconds) { recordWrites.push([key, rec]); improvedRecords++; }
+    for (const rec of plan.records) {
+      const lk = recLogicalKey(rec);
+      const base = existing.get(lk);
+      if (!base) {
+        recordWrites.push([recStorageKey(rec), rec]);
+        existing.set(lk, rec);
+        addedRecords++;
+      } else if (rec.seconds < base.seconds) {
+        recordWrites.push([recStorageKey(rec), rec]);
+        existing.set(lk, rec);
+        improvedRecords++;
+      }
     }
 
     // 2) 진행 중: 같은 퍼즐·난이도면 더 많이 맞춘(동률이면 더 최신) 기록을 남겨요.
-    const progressMap = readProgressMap();
+    const progressMap = canonicalizeProgressMap(readProgressMap());
     const progressBefore = JSON.stringify(progressMap);
     let addedProgress = 0;
     let updatedProgress = 0;
@@ -3680,7 +4043,9 @@ body.playing .bottom-nav {
     for (const [key, rec] of recordWrites) {
       try {
         localStorage.setItem(key, JSON.stringify({
-          puzzleId: rec.puzzleId, diff: rec.diff, seconds: rec.seconds, completedAt: rec.completedAt,
+          puzzleId: rec.puzzleId, diff: rec.diff, v: REC_V3, cols: rec.cols, rows: rec.rows, count: rec.count,
+          seconds: rec.seconds, completedAt: rec.completedAt,
+          ...(rec.legacy ? { legacy: true } : {}),
         }));
       } catch { writeFailed = true; }
     }
@@ -3789,13 +4154,15 @@ body.playing .bottom-nav {
       const entry = getProgressEntry(puzzle.id, key);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `diff-btn ${key}`;
+      btn.className = `diff-btn ${d.tone}`;
+      btn.dataset.diff = key;
 
       const left = document.createElement('div');
       const strong = document.createElement('strong');
       strong.textContent = d.name;
       const small = document.createElement('small');
       small.textContent = `${d.cols} × ${d.rows} · 총 ${d.count}조각` + (entry ? ` · ${entry.placedCount}/${d.count} 조각` : '');
+      btn.setAttribute('aria-label', `${d.name} ${d.count}조각`);
       left.appendChild(strong);
       left.appendChild(small);
 
@@ -3944,11 +4311,19 @@ body.playing .bottom-nav {
 
   // ---------- Game Start ----------
   function startGame(puzzle, diffKey, savedState) {
+    const startDiff = DIFFS[diffKey];
+    if (!startDiff) return;
     activePuzzle = puzzle;
-    activeDiff = DIFFS[diffKey];
+    activeDiff = startDiff;
     selectedIndex = null;
     edgeOnly = false;
     paused = false;
+    zoom = 1;
+    bgLayerDirty = true;
+    pieceCache.clear();
+    pieceCacheSig = '';
+    trayBuiltFor = null;
+    trayObserverCleanup();
     document.getElementById('edgeOnlyBtn').classList.remove('active');
     updateToolButtons();
 
@@ -4014,6 +4389,7 @@ body.playing .bottom-nav {
       renderBoard();
       renderTray();
       updateHUD();
+      updateZoomUI();
       startTimer();
     };
     img.onerror = () => {
@@ -4022,69 +4398,201 @@ body.playing .bottom-nav {
     img.src = puzzle.src;
   }
 
-  function resizeBoard() {
-    const stage = document.getElementById('boardStage');
-    let availW = stage.clientWidth - 44;
-    let availH = stage.clientHeight - 44;
-    if (!(availW > 100)) availW = Math.min(window.innerWidth - 44, 720);
-    if (!(availH > 100)) availH = Math.round(window.innerHeight * 0.42);
+  // ---------- Board sizing · zoom · cached rendering (fold6 / 108·192 pieces) ----------
+  function trayBoxSize() {
+    try {
+      if (window.innerWidth >= 600) return 96;
+    } catch {}
+    return 84;
+  }
 
-    let w = Math.min(availW, availH * 4 / 3, 720);
-    let h = w * 3 / 4;
-    if (h > availH) {
-      h = availH;
-      w = h * 4 / 3;
-    }
-    boardW = Math.max(240, Math.floor(w));
-    boardH = Math.max(180, Math.floor(h));
+  function pieceCacheSignature() {
+    return `${activeDiff ? activeDiff.key : ''}:${boardW}x${boardH}:${boardScale.toFixed(3)}`;
+  }
+
+  function resizeBoard() {
+    if (!activeDiff) return;
+    const scroll = boardScroll;
+    let availW = (scroll.clientWidth || 0) - 44;
+    let availH = (scroll.clientHeight || 0) - 44;
+    if (!(availW > 100)) availW = Math.min(Math.max(240, (window.innerWidth || 390) - 44), 900);
+    if (!(availH > 100)) availH = Math.round((window.innerHeight || 800) * 0.42);
+
+    let w = Math.min(availW, availH * 4 / 3, 900);
+    if (!(w > 80)) w = 320;
+    // keep the board EXACTLY 4:3 at every difficulty: width is a multiple of 4, height = 3/4 width
+    const unit = Math.max(20, Math.floor(w / 4));
+    boardW = unit * 4;
+    boardH = unit * 3;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    boardCanvas.style.width = `${boardW}px`;
-    boardCanvas.style.height = `${boardH}px`;
-    boardCanvas.width = Math.round(boardW * dpr);
-    boardCanvas.height = Math.round(boardH * dpr);
-    bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    boardScale = Math.min(MAX_BOARD_SCALE, dpr * zoom);
+    if (!(boardScale > 0.5)) boardScale = 1;
+    const dispW = Math.round(boardW * zoom);
+    const dispH = Math.round(boardH * zoom);
+    boardCanvas.style.width = `${dispW}px`;
+    boardCanvas.style.height = `${dispH}px`;
+    boardCanvas.width = Math.max(1, Math.round(boardW * boardScale));
+    boardCanvas.height = Math.max(1, Math.round(boardH * boardScale));
+    bCtx.setTransform(boardScale, 0, 0, boardScale, 0, 0);
     cellW = boardW / activeDiff.cols;
     cellH = boardH / activeDiff.rows;
+    bgLayerDirty = true;
+    pieceCache.clear();
+    pieceCacheSig = pieceCacheSignature();
   }
+
+  function updateZoomUI() {
+    if (zoomLabel) zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+    if (zoomOutBtn) zoomOutBtn.disabled = zoom <= ZOOM_STEPS[0] + 1e-6;
+    if (zoomInBtn) zoomInBtn.disabled = zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1] - 1e-6;
+    if (zoomResetBtn) zoomResetBtn.classList.toggle('active', zoom === 1);
+    try {
+      boardCanvas.style.touchAction = zoom > 1 ? 'pan-x pan-y' : 'none';
+      boardScroll.classList.toggle('zoomed', zoom > 1);
+    } catch {}
+  }
+
+  function setZoom(next) {
+    if (!activeDiff) return;
+    const z = Math.max(ZOOM_STEPS[0], Math.min(ZOOM_STEPS[ZOOM_STEPS.length - 1], next));
+    if (Math.abs(z - zoom) < 1e-6) { updateZoomUI(); return; }
+    // remember which part of the board sits at the viewport center before zooming
+    let anchorX = 0.5, anchorY = 0.5;
+    try {
+      const scRect = boardScroll.getBoundingClientRect();
+      const rect = boardCanvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && scRect.width > 0 && scRect.height > 0) {
+        anchorX = ((scRect.left + scRect.width / 2) - rect.left) / rect.width;
+        anchorY = ((scRect.top + scRect.height / 2) - rect.top) / rect.height;
+      }
+    } catch {}
+    zoom = z;
+    resizeBoard();
+    renderBoard();
+    try {
+      const scRect = boardScroll.getBoundingClientRect();
+      const rect = boardCanvas.getBoundingClientRect();
+      if (rect.width > 0 && scRect.width > 0) {
+        const targetX = rect.left + anchorX * rect.width;
+        const targetY = rect.top + anchorY * rect.height;
+        boardScroll.scrollLeft = Math.max(0, (boardScroll.scrollLeft || 0) + (targetX - (scRect.left + scRect.width / 2)));
+        boardScroll.scrollTop = Math.max(0, (boardScroll.scrollTop || 0) + (targetY - (scRect.top + scRect.height / 2)));
+      }
+    } catch {}
+    updateZoomUI();
+  }
+
+  function stepZoom(dir) {
+    let idx = ZOOM_STEPS.findIndex(v => Math.abs(v - zoom) < 0.01);
+    if (idx < 0) idx = 0;
+    const next = ZOOM_STEPS[Math.max(0, Math.min(ZOOM_STEPS.length - 1, idx + dir))];
+    setZoom(next);
+  }
+  zoomInBtn.addEventListener('click', () => stepZoom(1));
+  zoomOutBtn.addEventListener('click', () => stepZoom(-1));
+  zoomResetBtn.addEventListener('click', () => setZoom(1));
 
   window.addEventListener('resize', () => {
     if (views.play.classList.contains('active') && activeImg) {
+      const box = trayBoxSize();
       resizeBoard();
       renderBoard();
+      if (trayBuiltBox !== box && pieces.length) {
+        trayBuiltFor = null;
+        renderTray();
+      }
     }
   });
 
-  function renderBoard(hoverCell = null) {
+  // Each piece is rasterized once into an offscreen bitmap (at board scale) and reused for the board
+  // layer, the finger-drag preview and placed pieces — 192 pieces stay smooth while dragging.
+  function piecePad() {
+    return Math.ceil(0.22 * Math.min(cellW, cellH) * 1.12) + 2;
+  }
+
+  function getPieceBitmap(piece) {
+    if (pieceCacheSig !== pieceCacheSignature()) { pieceCache.clear(); pieceCacheSig = pieceCacheSignature(); }
+    let cv = pieceCache.get(piece.index);
+    if (cv) return cv;
+    const pad = piecePad();
+    const cwCanvas = cellW + pad * 2;
+    const chCanvas = cellH + pad * 2;
+    cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.ceil(cwCanvas * boardScale));
+    cv.height = Math.max(1, Math.ceil(chCanvas * boardScale));
+    cv._pad = pad;
+    cv._cw = cwCanvas;
+    cv._ch = chCanvas;
+    const c = cv.getContext('2d');
+    c.setTransform(boardScale, 0, 0, boardScale, 0, 0);
+    drawPieceToContext(c, piece, pad, pad, cellW, cellH, { placed: false });
+    pieceCache.set(piece.index, cv);
+    return cv;
+  }
+
+  function drawCachedPiece(ctx, piece, x, y) {
+    const bmp = getPieceBitmap(piece);
+    ctx.drawImage(bmp, x - bmp._pad, y - bmp._pad, bmp._cw, bmp._ch);
+  }
+
+  // Static board layer: hint image + slot guide lines + placed pieces. Rebuilt only when something is placed
+  // (or the board is resized / hinted), so dragging only blits one bitmap + one hover path.
+  function buildBgLayer() {
     if (!activeImg || !activeDiff) return;
+    const cv = bgLayer || (bgLayer = document.createElement('canvas'));
+    cv.width = Math.max(1, Math.round(boardW * boardScale));
+    cv.height = Math.max(1, Math.round(boardH * boardScale));
+    const c = cv.getContext('2d');
+    c.setTransform(boardScale, 0, 0, boardScale, 0, 0);
+    c.clearRect(0, 0, boardW, boardH);
+
+    if (showHint) {
+      c.save();
+      c.globalAlpha = 0.22;
+      c.drawImage(activeImg, 0, 0, boardW, boardH);
+      c.restore();
+    }
+
+    c.save();
+    c.strokeStyle = 'rgba(40, 50, 40, 0.22)';
+    c.lineWidth = 1;
+    const guideThick = 0.22 * Math.min(cellW, cellH);
     const cols = activeDiff.cols;
     const rows = activeDiff.rows;
-    bCtx.clearRect(0, 0, boardW, boardH);
-
-    // Optional faint ghost hint image
-    if (showHint) {
-      bCtx.save();
-      bCtx.globalAlpha = 0.22;
-      bCtx.drawImage(activeImg, 0, 0, boardW, boardH);
-      bCtx.restore();
-    }
-
-    // Subtle jigsaw outline guides
-    bCtx.save();
-    bCtx.strokeStyle = 'rgba(40, 50, 40, 0.22)';
-    bCtx.lineWidth = 1;
-    const guideThick = 0.22 * Math.min(cellW, cellH);
     for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const edges = getPieceEdges(r, c, cols, rows);
-        tracePiecePath(bCtx, c * cellW, r * cellH, cellW, cellH, edges, guideThick);
-        bCtx.stroke();
+      for (let cc = 0; cc < cols; cc++) {
+        const edges = getPieceEdges(r, cc, cols, rows);
+        tracePiecePath(c, cc * cellW, r * cellH, cellW, cellH, edges, guideThick);
+        c.stroke();
       }
     }
-    bCtx.restore();
+    c.restore();
+
+    let allPlaced = pieces.length > 0;
+    for (const p of pieces) {
+      if (!p.placed) { allPlaced = false; continue; }
+      drawCachedPiece(c, p, p.c * cellW, p.r * cellH);
+    }
+
+    if (allPlaced) {
+      c.drawImage(activeImg, 0, 0, boardW, boardH);
+    }
+    bgLayerDirty = false;
+  }
+
+  function renderBoard(hoverCell = null) {
+    if (!activeImg || !activeDiff) return;
+    bCtx.setTransform(boardScale, 0, 0, boardScale, 0, 0);
+    bCtx.clearRect(0, 0, boardW, boardH);
+    if (bgLayerDirty || !bgLayer) buildBgLayer();
+    if (bgLayer) bCtx.drawImage(bgLayer, 0, 0, boardW, boardH);
 
     // Hover slot highlight when dragging or selecting
     if (hoverCell) {
+      const cols = activeDiff.cols;
+      const rows = activeDiff.rows;
+      const guideThick = 0.22 * Math.min(cellW, cellH);
       const edges = getPieceEdges(hoverCell.r, hoverCell.c, cols, rows);
       bCtx.save();
       tracePiecePath(bCtx, hoverCell.c * cellW, hoverCell.r * cellH, cellW, cellH, edges, guideThick);
@@ -4095,67 +4603,147 @@ body.playing .bottom-nav {
       bCtx.stroke();
       bCtx.restore();
     }
+  }
 
-    // Placed pieces
-    for (const p of pieces) {
-      if (!p.placed) continue;
-      drawPieceToContext(bCtx, p, p.c * cellW, p.r * cellH, cellW, cellH, { placed: true });
-    }
-
-    // Clean full image when finished
-    if (pieces.length > 0 && pieces.every(p => p.placed)) {
-      bCtx.drawImage(activeImg, 0, 0, boardW, boardH);
+  // ---------- Tray (built once per game, items stay in the DOM so scroll position survives placements) ----------
+  function trayObserverCleanup() {
+    if (trayObserver) {
+      try { trayObserver.disconnect(); } catch {}
+      trayObserver = null;
     }
   }
 
-  function renderTray() {
-    trayScroll.innerHTML = '';
-    if (!activeDiff) return;
-    const unplaced = pieces.filter(p => !p.placed && (!edgeOnly || p.isEdge));
-    const totalRemaining = pieces.filter(p => !p.placed).length;
-    trayCount.textContent = `남은 조각 ${totalRemaining}`;
-
-    if (unplaced.length === 0) {
-      const msg = document.createElement('div');
-      msg.className = 'tray-empty';
-      msg.textContent = totalRemaining === 0
-        ? '모든 조각을 다 맞췄어요!'
-        : '테두리 조각은 다 맞췄어요! (버튼을 다시 누르면 나머지 조각이 보여요)';
-      trayScroll.appendChild(msg);
-      return;
-    }
-
+  function drawTrayItem(item) {
+    if (!item || !item._piece || item._drawn) return;
+    const p = item._piece;
+    const box = item._box || trayBoxSize();
+    const c = item._canvas;
+    if (!c || typeof c.getContext !== 'function') return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const box = 76;
-    const base = 44;
+    c.width = Math.round(box * dpr);
+    c.height = Math.round(box * dpr);
+    c.style.width = `${box}px`;
+    c.style.height = `${box}px`;
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const base = box * 0.60;
     const aspect = cellW / cellH;
     let dcw, dch;
     if (aspect >= 1) { dcw = base; dch = base / aspect; }
     else { dch = base; dcw = base * aspect; }
     const offX = (box - dcw) / 2;
     const offY = (box - dch) / 2;
+    drawPieceToContext(ctx, p, offX, offY, dcw, dch, { placed: false });
+    item._drawn = true;
+  }
 
-    for (const p of unplaced) {
+  function buildTray() {
+    trayObserverCleanup();
+    trayScroll.innerHTML = '';
+    trayItemEls = new Map();
+    trayEmptyEl = null;
+    trayBuiltFor = pieces;
+    trayBuiltBox = trayBoxSize();
+    if (!activeDiff) return;
+    const box = trayBuiltBox;
+    const canObserve = (typeof IntersectionObserver === 'function');
+    if (canObserve) {
+      trayObserver = new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          const el = en.target;
+          if (el && el._piece) drawTrayItem(el);
+          try { trayObserver.unobserve(el); } catch {}
+        }
+      }, { root: trayScroll, rootMargin: '240px 0px' });
+    }
+    for (const p of pieces) {
       const item = document.createElement('div');
-      item.className = 'tray-item' + (selectedIndex === p.index ? ' selected' : '');
+      item.className = 'tray-item';
       item.dataset.index = String(p.index);
-
+      item.style.width = `${box}px`;
+      item.style.height = `${box}px`;
+      item._piece = p;
+      item._box = box;
+      item._drawn = false;
       const c = document.createElement('canvas');
-      c.width = Math.round(box * dpr);
-      c.height = Math.round(box * dpr);
       c.style.width = `${box}px`;
       c.style.height = `${box}px`;
-      const ctx = c.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawPieceToContext(ctx, p, offX, offY, dcw, dch, { placed: false });
-
+      item._canvas = c;
       item.appendChild(c);
       item.addEventListener('pointerdown', (e) => onTrayPointerDown(e, p));
       trayScroll.appendChild(item);
+      trayItemEls.set(p.index, item);
+      if (canObserve) {
+        try { trayObserver.observe(item); } catch { drawTrayItem(item); }
+      } else {
+        drawTrayItem(item);
+      }
     }
+    trayEmptyEl = document.createElement('div');
+    trayEmptyEl.className = 'tray-empty';
+    trayEmptyEl.style.display = 'none';
+    trayScroll.appendChild(trayEmptyEl);
+  }
+
+  function scrollTrayItemIntoView(index) {
+    const el = trayItemEls.get(index);
+    if (!el) return;
+    try {
+      const viewW = trayScroll.clientWidth || 0;
+      if (!viewW) return;
+      const itemLeft = el.offsetLeft || 0;
+      const itemW = el.offsetWidth || trayBuiltBox || 96;
+      const target = itemLeft - (viewW - itemW) / 2;
+      if (typeof trayScroll.scrollTo === 'function') {
+        trayScroll.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+      } else {
+        trayScroll.scrollLeft = Math.max(0, target);
+      }
+    } catch {}
+  }
+
+  function renderTray(opts = {}) {
+    if (!activeDiff) return;
+    if (trayBuiltFor !== pieces || trayBuiltBox !== trayBoxSize()) buildTray();
+    let visibleCount = 0;
+    let totalRemaining = 0;
+    for (const p of pieces) {
+      const el = trayItemEls.get(p.index);
+      if (!p.placed) totalRemaining++;
+      if (!el) continue;
+      const show = !p.placed && (!edgeOnly || p.isEdge);
+      el.style.display = show ? '' : 'none';
+      el.classList.toggle('selected', show && selectedIndex === p.index);
+      if (show) visibleCount++;
+    }
+    trayCount.textContent = `남은 조각 ${totalRemaining}`;
+    if (trayEmptyEl) {
+      if (visibleCount === 0) {
+        trayEmptyEl.style.display = '';
+        trayEmptyEl.textContent = totalRemaining === 0
+          ? '모든 조각을 다 맞췄어요!'
+          : '테두리 조각은 다 맞췄어요! (버튼을 다시 누르면 나머지 조각이 보여요)';
+      } else {
+        trayEmptyEl.style.display = 'none';
+      }
+    }
+    if (opts && opts.scrollToSelected && selectedIndex !== null) scrollTrayItemIntoView(selectedIndex);
   }
 
   // ---------- Pointer Drag + Tap-to-Place ----------
+  // Client coordinates → logical board coordinates (handles zoom: canvas CSS size = boardW*zoom)
+  function clientToBoard(clientX, clientY) {
+    const rect = boardCanvas.getBoundingClientRect();
+    const rw = rect.width || boardW * zoom || boardW || 1;
+    const rh = rect.height || boardH * zoom || boardH || 1;
+    return { x: (clientX - rect.left) * (boardW / rw), y: (clientY - rect.top) * (boardH / rh) };
+  }
+
+  // Snap radii (normalized to cell size). Slightly wider on 108/192 piece grids so fingers can confirm the slot.
+  function snapDragTol() { return activeDiff && activeDiff.count >= 100 ? 0.68 : 0.62; }
+  function snapTapTol() { return activeDiff && activeDiff.count >= 100 ? 0.78 : 0.72; }
+
   function onTrayPointerDown(e, piece) {
     if (paused) return;
     const startX = e.clientX;
@@ -4169,6 +4757,7 @@ body.playing .bottom-nav {
       if (!dragging && ((Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx) * 0.7) || (Math.hypot(dx, dy) > 22 && dy < -8))) {
         dragging = true;
         selectedIndex = piece.index;
+        renderTray();
         beginDrag(piece, ev.clientX, ev.clientY);
       }
       if (dragging) {
@@ -4184,9 +4773,9 @@ body.playing .bottom-nav {
       if (dragging) {
         endDrag(ev.clientX, ev.clientY);
       } else {
-        // Simple tap: select/deselect piece
+        // Simple tap: select/deselect piece (and scroll it into view in the tray)
         selectedIndex = selectedIndex === piece.index ? null : piece.index;
-        renderTray();
+        renderTray({ scrollToSelected: true });
         if (selectedIndex !== null) {
           document.getElementById('trayHint').textContent = '보드에서 이 조각의 자리를 누르세요';
         } else {
@@ -4201,39 +4790,58 @@ body.playing .bottom-nav {
   }
 
   function beginDrag(piece, clientX, clientY) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const pad = Math.ceil(0.22 * Math.min(cellW, cellH)) + 3;
-    const cwCanvas = Math.ceil(cellW + pad * 2);
-    const chCanvas = Math.ceil(cellH + pad * 2);
-    dragCanvas.width = Math.round(cwCanvas * dpr);
-    dragCanvas.height = Math.round(chCanvas * dpr);
-    dragCanvas.style.width = `${cwCanvas}px`;
-    dragCanvas.style.height = `${chCanvas}px`;
-    dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    dCtx.clearRect(0, 0, cwCanvas, chCanvas);
-    drawPieceToContext(dCtx, piece, pad, pad, cellW, cellH, { placed: false });
+    // reuse the cached piece bitmap (already rendered at board scale) — no re-clipping while dragging
+    const bmp = getPieceBitmap(piece);
+    const cwCanvas = bmp._cw;
+    const chCanvas = bmp._ch;
+    dragCanvas.width = bmp.width;
+    dragCanvas.height = bmp.height;
+    dCtx.setTransform(1, 0, 0, 1, 0, 0);
+    dCtx.clearRect(0, 0, dragCanvas.width, dragCanvas.height);
+    dCtx.drawImage(bmp, 0, 0);
+    const dispW = cwCanvas * zoom;
+    const dispH = chCanvas * zoom;
+    dragCanvas.style.width = `${dispW}px`;
+    dragCanvas.style.height = `${dispH}px`;
     dragCanvas.style.display = 'block';
-    dragState = { piece, cwCanvas, chCanvas, offsetY: -cellH * 0.55 };
+    dragState = { piece, cwCanvas, chCanvas, dispW, dispH, offsetY: -(cellH * zoom) * 0.55 };
     updateDrag(clientX, clientY);
   }
 
   function getTargetCell(clientX, clientY) {
-    const rect = boardCanvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    if (x < -cellW * 0.4 || y < -cellH * 0.4 || x > rect.width + cellW * 0.4 || y > rect.height + cellH * 0.4) {
+    if (!activeDiff) return null;
+    const p = clientToBoard(clientX, clientY);
+    if (p.x < -cellW * 0.4 || p.y < -cellH * 0.4 || p.x > boardW + cellW * 0.4 || p.y > boardH + cellH * 0.4) {
       return null;
     }
-    const c = Math.max(0, Math.min(activeDiff.cols - 1, Math.floor(x / cellW)));
-    const r = Math.max(0, Math.min(activeDiff.rows - 1, Math.floor(y / cellH)));
-    return { r, c, x, y };
+    const c = Math.max(0, Math.min(activeDiff.cols - 1, Math.floor(p.x / cellW)));
+    const r = Math.max(0, Math.min(activeDiff.rows - 1, Math.floor(p.y / cellH)));
+    return { r, c, x: p.x, y: p.y };
+  }
+
+  // When zoomed on a big screen, dragging a piece near the board viewport edge pans the board so
+  // far-away slots are reachable in one gesture.
+  function autoScrollOnDrag(clientX, clientY) {
+    if (zoom <= 1) return false;
+    try {
+      const r = boardScroll.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) return false;
+      const M = 40, SPD = 16;
+      let moved = false;
+      if (clientX < r.left + M) { boardScroll.scrollLeft = Math.max(0, (boardScroll.scrollLeft || 0) - SPD); moved = true; }
+      else if (clientX > r.right - M) { boardScroll.scrollLeft = (boardScroll.scrollLeft || 0) + SPD; moved = true; }
+      if (clientY < r.top + M) { boardScroll.scrollTop = Math.max(0, (boardScroll.scrollTop || 0) - SPD); moved = true; }
+      else if (clientY > r.bottom - M) { boardScroll.scrollTop = (boardScroll.scrollTop || 0) + SPD; moved = true; }
+      return moved;
+    } catch { return false; }
   }
 
   function updateDrag(clientX, clientY) {
     if (!dragState) return;
+    autoScrollOnDrag(clientX, clientY);
     const adjY = clientY + dragState.offsetY;
-    dragCanvas.style.left = `${clientX - dragState.cwCanvas / 2}px`;
-    dragCanvas.style.top = `${adjY - dragState.chCanvas / 2}px`;
+    dragCanvas.style.left = `${clientX - dragState.dispW / 2}px`;
+    dragCanvas.style.top = `${adjY - dragState.dispH / 2}px`;
     const cell = getTargetCell(clientX, adjY);
     renderBoard(cell);
   }
@@ -4245,14 +4853,12 @@ body.playing .bottom-nav {
     dragCanvas.style.display = 'none';
     dragState = null;
 
-    const rect = boardCanvas.getBoundingClientRect();
-    const px = clientX - rect.left;
-    const py = adjY - rect.top;
+    const pt = clientToBoard(clientX, adjY);
     const homeX = (piece.c + 0.5) * cellW;
     const homeY = (piece.r + 0.5) * cellH;
-    const distN = Math.hypot((px - homeX) / cellW, (py - homeY) / cellH);
+    const distN = Math.hypot((pt.x - homeX) / cellW, (pt.y - homeY) / cellH);
 
-    if (distN <= 0.62) {
+    if (distN <= snapDragTol()) {
       placePiece(piece);
     } else {
       // Released over the board but not on its home cell -> soft wrong-placement sound
@@ -4265,17 +4871,43 @@ body.playing .bottom-nav {
     }
   }
 
+  // Board pointer handling: tap-to-place when a piece is selected; when zoomed, drag/move pans the board.
+  boardCanvas.addEventListener('pointerdown', (e) => {
+    boardPress = {
+      x: e.clientX, y: e.clientY,
+      scrollLeft: boardScroll.scrollLeft || 0,
+      scrollTop: boardScroll.scrollTop || 0,
+      mouse: e.pointerType === 'mouse',
+      moved: false,
+    };
+    if (zoom > 1 && e.pointerType === 'mouse') {
+      try { boardCanvas.setPointerCapture(e.pointerId); } catch {}
+    }
+  });
+  boardCanvas.addEventListener('pointermove', (e) => {
+    if (!boardPress) return;
+    const dx = e.clientX - boardPress.x;
+    const dy = e.clientY - boardPress.y;
+    if (Math.hypot(dx, dy) > 8) boardPress.moved = true;
+    if (zoom > 1 && boardPress.mouse && boardPress.moved) {
+      boardScroll.scrollLeft = Math.max(0, boardPress.scrollLeft - dx);
+      boardScroll.scrollTop = Math.max(0, boardPress.scrollTop - dy);
+    }
+  });
+  boardCanvas.addEventListener('pointercancel', () => { boardPress = null; });
+
   // Board tap-to-place when a piece is selected
   boardCanvas.addEventListener('pointerup', (e) => {
+    const press = boardPress;
+    boardPress = null;
     if (paused || selectedIndex === null || dragState) return;
+    if (press && press.moved) return; // that gesture was a pan, not a tap
     const piece = pieces.find(p => p.index === selectedIndex && !p.placed);
     if (!piece) return;
-    const rect = boardCanvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const pt = clientToBoard(e.clientX, e.clientY);
     const homeX = (piece.c + 0.5) * cellW;
     const homeY = (piece.r + 0.5) * cellH;
-    if (Math.hypot((x - homeX) / cellW, (y - homeY) / cellH) <= 0.72) {
+    if (Math.hypot((pt.x - homeX) / cellW, (pt.y - homeY) / cellH) <= snapTapTol()) {
       placePiece(piece);
     } else {
       showToast('다른 자리예요. 다시 골라 보세요!');
@@ -4286,6 +4918,7 @@ body.playing .bottom-nav {
   function placePiece(piece) {
     piece.placed = true;
     selectedIndex = null;
+    bgLayerDirty = true;
     document.getElementById('trayHint').textContent = '조각을 위로 끌거나, 누른 뒤 빈칸을 누르세요';
     playSnapSound();
     renderBoard();
@@ -4447,6 +5080,7 @@ body.playing .bottom-nav {
     showHint = !showHint;
     writePref(PREF_HINT, showHint);
     updateToolButtons();
+    bgLayerDirty = true;
     renderBoard();
   });
 
@@ -4502,6 +5136,10 @@ body.playing .bottom-nav {
   document.getElementById('edgeOnlyBtn').addEventListener('click', (e) => {
     edgeOnly = !edgeOnly;
     e.currentTarget.classList.toggle('active', edgeOnly);
+    if (edgeOnly && selectedIndex !== null) {
+      const sel = pieces.find(p => p.index === selectedIndex);
+      if (sel && !sel.isEdge) selectedIndex = null;
+    }
     renderTray();
   });
 
@@ -4573,7 +5211,9 @@ body.playing .bottom-nav {
 
   // ---------- Init ----------
   migrateOldRecords();
+  migrateProgressMap(); // lossless: old 8×6(48) → easy, old 12/24 → preserved as old12/old24
   updateToolButtons();
+  updateZoomUI();
   renderGallery();
   renderNavBadge();
 })();
