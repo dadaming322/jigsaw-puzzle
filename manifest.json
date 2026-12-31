@@ -1,7 +1,7 @@
 {
   "name": "병영‘s 직소퍼즐",
   "short_name": "병영‘s 직소퍼즐",
-  "description": "광고 없는 눈이 편안한 직소퍼즐. 6가지 테마 36장, 난이도 하·중·상, 완성 기록과 진행률 저장!",
+  "description": "광고 게임에 질린 아빠를 위한 큰딸의 선물",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#d7dfd2",
