@@ -5096,7 +5096,7 @@ body.playing .bottom-nav {
     dragCanvas.style.width = `${dispW}px`;
     dragCanvas.style.height = `${dispH}px`;
     dragCanvas.style.display = 'block';
-    dragState = { piece, cwCanvas, chCanvas, dispW, dispH, offsetY: -(cellH * zf) * 0.55 };
+    dragState = { piece, cwCanvas, chCanvas, dispW, dispH, offsetY: -(cellH * zf) * 0.55, reachedInterior: false };
     updateDrag(clientX, clientY);
   }
 
@@ -5118,10 +5118,16 @@ body.playing .bottom-nav {
     try {
       const r = boardScroll.getBoundingClientRect();
       if (!(r.width > 0 && r.height > 0)) return false;
-      // Only while the finger is over the board viewport itself — a drag starts in the tray below it,
-      // so the lower edge zone must not scroll the board before the piece has even reached it.
+      // Only while the finger is over the board viewport itself — a drag starts in the tray below it.
       if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return false;
       const M = 44, SPD = 16;
+      // Once the piece has been over the middle of the board, entering an edge zone scrolls it;
+      // merely passing the lower edge on the way in from the tray never shifts the board.
+      if (clientX > r.left + M && clientX < r.right - M && clientY > r.top + M && clientY < r.bottom - M) {
+        if (dragState) dragState.reachedInterior = true;
+        return false;
+      }
+      if (!dragState || !dragState.reachedInterior) return false;
       let moved = false;
       if (clientX < r.left + M) { boardScroll.scrollLeft = Math.max(0, (boardScroll.scrollLeft || 0) - SPD); moved = true; }
       else if (clientX > r.right - M) { boardScroll.scrollLeft = (boardScroll.scrollLeft || 0) + SPD; moved = true; }
