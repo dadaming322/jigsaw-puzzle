@@ -134,6 +134,10 @@ body.playing {
 }
 
 body.playing .app-shell {
+  /* Play screen fills the whole unfolded Fold6 display — no centred 960px "frame" */
+  max-width: none;
+  width: 100%;
+  margin: 0;
   height: 100dvh;
   min-height: 100dvh;
   padding-bottom: env(safe-area-inset-bottom);
@@ -1508,8 +1512,8 @@ body.playing .bottom-nav {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 6px 10px 2px;
+  gap: 6px;
+  padding: 6px 8px 2px;
 }
 
 .zoom-btn {
@@ -1562,10 +1566,68 @@ body.playing .bottom-nav {
   font-family: "JetBrains Mono", "Pretendard", monospace;
   font-size: 14px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
+}
+
+/* 1% 단위 세밀 확대 슬라이더 (100% ~ 300%) */
+.zoom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 180px;
+  min-width: 80px;
+  max-width: 320px;
+  height: 38px;
+  margin: 0 2px;
+  padding: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  touch-action: pan-x;
+  cursor: pointer;
+}
+
+.zoom-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+}
+
+.zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fffaf0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.zoom-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+}
+
+.zoom-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fffaf0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.zoom-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 
 .board-scroll {
@@ -1668,24 +1730,85 @@ body.playing .bottom-nav {
   padding: 20px 0;
 }
 
-/* Fold6 unfolded width: taller tray items so 108 / 192 piece thumbnails are easy to grab */
+/* Fold6 unfolded (>= 600px): full-bleed play screen — thin frame, compact bars, board fills the screen */
 @media (min-width: 600px) {
+  body.playing .app-shell {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .play-header {
+    padding-top: calc(4px + env(safe-area-inset-top));
+    padding-bottom: 4px;
+  }
+  .play-tools {
+    padding: 4px 10px;
+  }
+  .tool-btn {
+    min-height: 36px;
+  }
+  .zoom-bar {
+    gap: 10px;
+    padding: 4px 12px 2px;
+  }
+  .zoom-btn {
+    height: 34px;
+  }
+  .zoom-label {
+    height: 34px;
+  }
+  .zoom-slider {
+    height: 34px;
+  }
+  .board-scroll {
+    padding: 0;
+  }
+  .board-frame {
+    padding: 3px;
+    border-width: 2px;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(20, 26, 20, 0.22);
+  }
+  #boardCanvas {
+    border-radius: 5px;
+  }
+  /* taller tray items so 108 / 192 piece thumbnails are easy to grab */
   .tray-section {
-    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    padding: 6px 14px calc(8px + env(safe-area-inset-bottom));
   }
   .tray-bar {
-    font-size: 14px;
-    margin-bottom: 4px;
+    font-size: 13.5px;
+    margin-bottom: 2px;
   }
   .tray-scroll {
     gap: 12px;
-    min-height: 118px;
-    padding: 4px 4px 8px;
+    min-height: 104px;
+    padding: 2px 4px 4px;
   }
   .tray-item {
     width: 96px;
     height: 96px;
     border-radius: 14px;
+  }
+}
+
+/* Fold6 unfolded in landscape / short wide screens (840×690, 960×720): compact tray so the 4:3 board can grow */
+@media (min-width: 600px) and (max-height: 760px) {
+  .tray-section {
+    padding: 4px 14px calc(6px + env(safe-area-inset-bottom));
+  }
+  .tray-bar {
+    font-size: 12.5px;
+    margin-bottom: 0;
+  }
+  .tray-scroll {
+    gap: 10px;
+    min-height: 72px;
+    padding: 2px 4px 2px;
+  }
+  .tray-item {
+    width: 64px;
+    height: 64px;
+    border-radius: 11px;
   }
 }
 
@@ -2182,10 +2305,11 @@ body.playing .bottom-nav {
 
     <div class="board-stage" id="boardStage">
       <div class="zoom-bar" id="zoomBar" role="group" aria-label="보드 확대·축소">
-        <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="축소" title="축소">−</button>
+        <button class="zoom-btn" id="zoomOutBtn" type="button" aria-label="1% 축소" title="1% 축소 (−)">−</button>
+        <input class="zoom-slider" id="zoomSlider" type="range" min="100" max="300" step="1" value="100" aria-label="확대 배율 (100% ~ 300%, 1% 단위)" aria-valuetext="100%">
         <span class="zoom-label" id="zoomLabel" aria-live="polite">100%</span>
-        <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="확대" title="확대">＋</button>
-        <button class="zoom-btn zoom-reset" id="zoomResetBtn" type="button" aria-label="맞추기 1:1" title="맞추기 1:1">1:1</button>
+        <button class="zoom-btn" id="zoomInBtn" type="button" aria-label="1% 확대" title="1% 확대 (＋)">＋</button>
+        <button class="zoom-btn zoom-reset" id="zoomResetBtn" type="button" aria-label="맞추기 1:1" title="맞추기 1:1 (100%)">1:1</button>
       </div>
       <div class="board-scroll" id="boardScroll">
         <div class="board-frame">
@@ -2522,9 +2646,14 @@ body.playing .bottom-nav {
   let cellH = 100;
   let dragState = null;
   // ----- v3 rendering / zoom state -----
-  const ZOOM_STEPS = [1, 1.5, 2, 2.5, 3];
+  const ZOOM_MIN_PCT = 100;  // 1% 단위 세밀 확대: 100% ~ 300%
+  const ZOOM_MAX_PCT = 300;
   const MAX_BOARD_SCALE = 3; // cap on canvas backing scale (memory / perf on fold6)
-  let zoom = 1;
+  let zoomPct = 100;         // committed zoom (whole percent)
+  let zoom = 1;              // zoomPct / 100
+  let zoomPreviewPct = null; // percent shown while dragging the slider / holding ± (fast CSS-size preview)
+  let zoomAnchor = null;     // board point kept at the viewport centre during a zoom gesture
+  let zoomCommitTimer = 0;   // debounce timer that re-rasterizes after the gesture settles
   let boardScale = 1;        // logical board px → canvas backing px
   let bgLayer = null;        // offscreen canvas: hint + slot guides + placed pieces
   let bgLayerDirty = true;
@@ -2568,6 +2697,7 @@ body.playing .bottom-nav {
   const boardScroll = document.getElementById('boardScroll');
   const boardStage = document.getElementById('boardStage');
   const zoomLabel = document.getElementById('zoomLabel');
+  const zoomSlider = document.getElementById('zoomSlider');
   const zoomInBtn = document.getElementById('zoomInBtn');
   const zoomOutBtn = document.getElementById('zoomOutBtn');
   const zoomResetBtn = document.getElementById('zoomResetBtn');
@@ -4318,7 +4448,11 @@ body.playing .bottom-nav {
     selectedIndex = null;
     edgeOnly = false;
     paused = false;
+    zoomPct = 100;
     zoom = 1;
+    zoomPreviewPct = null;
+    if (zoomCommitTimer) { clearTimeout(zoomCommitTimer); zoomCommitTimer = 0; }
+    zoomAnchor = null;
     bgLayerDirty = true;
     pieceCache.clear();
     pieceCacheSig = '';
@@ -4401,7 +4535,7 @@ body.playing .bottom-nav {
   // ---------- Board sizing · zoom · cached rendering (fold6 / 108·192 pieces) ----------
   function trayBoxSize() {
     try {
-      if (window.innerWidth >= 600) return 96;
+      if (window.innerWidth >= 600) return window.innerHeight <= 760 ? 64 : 96;
     } catch {}
     return 84;
   }
@@ -4410,28 +4544,62 @@ body.playing .bottom-nav {
     return `${activeDiff ? activeDiff.key : ''}:${boardW}x${boardH}:${boardScale.toFixed(3)}`;
   }
 
+  // Thickness of the wooden board frame on both sides (padding + border) — matches the CSS media queries.
+  function boardFrameChrome() {
+    return (window.innerWidth || 390) >= 600 ? 10 : 20;
+  }
+
+  // Display size for any whole-percent zoom: always exactly 4:3 (width snaps to the 4px unit).
+  function zoomDisplaySize(pct) {
+    const unit = Math.max(1, Math.round((boardW / 4) * (pct / 100)));
+    return { w: unit * 4, h: unit * 3 };
+  }
+
+  // Zoom currently on screen: the slider preview percent while dragging, otherwise the committed percent.
+  function zoomFactor() {
+    return (zoomPreviewPct != null ? zoomPreviewPct : zoomPct) / 100;
+  }
+
   function resizeBoard() {
     if (!activeDiff) return;
     const scroll = boardScroll;
-    let availW = (scroll.clientWidth || 0) - 44;
-    let availH = (scroll.clientHeight || 0) - 44;
-    if (!(availW > 100)) availW = Math.min(Math.max(240, (window.innerWidth || 390) - 44), 900);
+    // getBoundingClientRect() of the scroll container is stable: it does not shrink when scrollbars appear,
+    // so committing a zoom never shrinks the logical board size.
+    let boxW = 0, boxH = 0;
+    try {
+      const rect = scroll.getBoundingClientRect();
+      boxW = rect.width || 0;
+      boxH = rect.height || 0;
+      if (typeof getComputedStyle === 'function') {
+        const cs = getComputedStyle(scroll);
+        boxW -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        boxH -= (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      }
+    } catch {}
+    if (!(boxW > 100)) boxW = scroll.clientWidth || 0;
+    if (!(boxH > 100)) boxH = scroll.clientHeight || 0;
+    const chrome = boardFrameChrome();
+    let availW = boxW - chrome - 2;
+    let availH = boxH - chrome - 2;
+    if (!(availW > 100)) availW = Math.max(240, (window.innerWidth || 390) - chrome - 2);
     if (!(availH > 100)) availH = Math.round((window.innerHeight || 800) * 0.42);
 
-    let w = Math.min(availW, availH * 4 / 3, 900);
+    // Fill the whole play area: limited by the available width OR by the 4:3 height limit — no fixed px cap,
+    // so the unfolded Fold6 board reaches the screen edges.
+    let w = Math.min(availW, availH * 4 / 3);
     if (!(w > 80)) w = 320;
     // keep the board EXACTLY 4:3 at every difficulty: width is a multiple of 4, height = 3/4 width
     const unit = Math.max(20, Math.floor(w / 4));
     boardW = unit * 4;
     boardH = unit * 3;
 
+    const pct = zoomPreviewPct != null ? zoomPreviewPct : zoomPct;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    boardScale = Math.min(MAX_BOARD_SCALE, dpr * zoom);
+    boardScale = Math.min(MAX_BOARD_SCALE, dpr * (pct / 100));
     if (!(boardScale > 0.5)) boardScale = 1;
-    const dispW = Math.round(boardW * zoom);
-    const dispH = Math.round(boardH * zoom);
-    boardCanvas.style.width = `${dispW}px`;
-    boardCanvas.style.height = `${dispH}px`;
+    const disp = zoomDisplaySize(pct);
+    boardCanvas.style.width = `${disp.w}px`;
+    boardCanvas.style.height = `${disp.h}px`;
     boardCanvas.width = Math.max(1, Math.round(boardW * boardScale));
     boardCanvas.height = Math.max(1, Math.round(boardH * boardScale));
     bCtx.setTransform(boardScale, 0, 0, boardScale, 0, 0);
@@ -4443,58 +4611,180 @@ body.playing .bottom-nav {
   }
 
   function updateZoomUI() {
-    if (zoomLabel) zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
-    if (zoomOutBtn) zoomOutBtn.disabled = zoom <= ZOOM_STEPS[0] + 1e-6;
-    if (zoomInBtn) zoomInBtn.disabled = zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1] - 1e-6;
-    if (zoomResetBtn) zoomResetBtn.classList.toggle('active', zoom === 1);
+    const pct = zoomPreviewPct != null ? zoomPreviewPct : zoomPct;
+    if (zoomLabel) zoomLabel.textContent = `${pct}%`;
+    if (zoomSlider) {
+      if (Number(zoomSlider.value) !== pct) zoomSlider.value = String(pct);
+      zoomSlider.setAttribute('aria-valuetext', `${pct}%`);
+    }
+    if (zoomOutBtn) zoomOutBtn.disabled = pct <= ZOOM_MIN_PCT;
+    if (zoomInBtn) zoomInBtn.disabled = pct >= ZOOM_MAX_PCT;
+    if (zoomResetBtn) zoomResetBtn.classList.toggle('active', pct === ZOOM_MIN_PCT);
     try {
-      boardCanvas.style.touchAction = zoom > 1 ? 'pan-x pan-y' : 'none';
-      boardScroll.classList.toggle('zoomed', zoom > 1);
+      boardCanvas.style.touchAction = pct > ZOOM_MIN_PCT ? 'pan-x pan-y' : 'none';
+      boardScroll.classList.toggle('zoomed', pct > ZOOM_MIN_PCT);
     } catch {}
   }
 
-  function setZoom(next) {
-    if (!activeDiff) return;
-    const z = Math.max(ZOOM_STEPS[0], Math.min(ZOOM_STEPS[ZOOM_STEPS.length - 1], next));
-    if (Math.abs(z - zoom) < 1e-6) { updateZoomUI(); return; }
-    // remember which part of the board sits at the viewport center before zooming
-    let anchorX = 0.5, anchorY = 0.5;
+  // Remember which board point sits at the viewport centre so it stays there while zooming.
+  function captureZoomAnchor() {
+    zoomAnchor = { x: 0.5, y: 0.5 };
     try {
       const scRect = boardScroll.getBoundingClientRect();
       const rect = boardCanvas.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0 && scRect.width > 0 && scRect.height > 0) {
-        anchorX = ((scRect.left + scRect.width / 2) - rect.left) / rect.width;
-        anchorY = ((scRect.top + scRect.height / 2) - rect.top) / rect.height;
+        zoomAnchor = {
+          x: ((scRect.left + scRect.width / 2) - rect.left) / rect.width,
+          y: ((scRect.top + scRect.height / 2) - rect.top) / rect.height,
+        };
       }
     } catch {}
-    zoom = z;
-    resizeBoard();
-    renderBoard();
+  }
+
+  function restoreZoomAnchor() {
+    if (!zoomAnchor) return;
     try {
       const scRect = boardScroll.getBoundingClientRect();
       const rect = boardCanvas.getBoundingClientRect();
       if (rect.width > 0 && scRect.width > 0) {
-        const targetX = rect.left + anchorX * rect.width;
-        const targetY = rect.top + anchorY * rect.height;
+        const targetX = rect.left + zoomAnchor.x * rect.width;
+        const targetY = rect.top + zoomAnchor.y * rect.height;
         boardScroll.scrollLeft = Math.max(0, (boardScroll.scrollLeft || 0) + (targetX - (scRect.left + scRect.width / 2)));
         boardScroll.scrollTop = Math.max(0, (boardScroll.scrollTop || 0) + (targetY - (scRect.top + scRect.height / 2)));
       }
     } catch {}
+  }
+
+  function cancelZoomCommitTimer() {
+    if (zoomCommitTimer) { clearTimeout(zoomCommitTimer); zoomCommitTimer = 0; }
+  }
+
+  // Fast preview while dragging the slider / holding ±: only the canvas CSS box changes so the browser
+  // scales the cached bitmap (no 192-piece offscreen cache rebuild on every tick).
+  function previewZoom(pct) {
+    if (!activeDiff) return;
+    pct = Math.max(ZOOM_MIN_PCT, Math.min(ZOOM_MAX_PCT, Math.round(pct)));
+    if (zoomAnchor == null) captureZoomAnchor();
+    zoomPreviewPct = pct;
+    const disp = zoomDisplaySize(pct);
+    boardCanvas.style.width = `${disp.w}px`;
+    boardCanvas.style.height = `${disp.h}px`;
+    restoreZoomAnchor();
     updateZoomUI();
   }
 
-  function stepZoom(dir) {
-    let idx = ZOOM_STEPS.findIndex(v => Math.abs(v - zoom) < 0.01);
-    if (idx < 0) idx = 0;
-    const next = ZOOM_STEPS[Math.max(0, Math.min(ZOOM_STEPS.length - 1, idx + dir))];
-    setZoom(next);
+  // Re-rasterize the board & piece cache sharply at the final percent (on release / settle).
+  function commitZoom() {
+    cancelZoomCommitTimer();
+    if (!activeDiff) { zoomPreviewPct = null; zoomAnchor = null; return; }
+    const hadPreview = zoomPreviewPct != null;
+    const pct = hadPreview ? zoomPreviewPct : zoomPct;
+    if (pct === zoomPct) {
+      // dragged away and back to the committed percent: the preview box already matches
+      zoomPreviewPct = null;
+      zoomAnchor = null;
+      updateZoomUI();
+      return;
+    }
+    if (!hadPreview && zoomAnchor == null) captureZoomAnchor();
+    zoomPreviewPct = null;
+    zoomPct = pct;
+    zoom = zoomPct / 100;
+    resizeBoard();
+    renderBoard();
+    // a preview already kept the centre point in place; only a direct (un-previewed) commit needs it
+    if (!hadPreview) restoreZoomAnchor();
+    zoomAnchor = null;
+    updateZoomUI();
   }
-  zoomInBtn.addEventListener('click', () => stepZoom(1));
-  zoomOutBtn.addEventListener('click', () => stepZoom(-1));
-  zoomResetBtn.addEventListener('click', () => setZoom(1));
+
+  function setZoomPct(pct, opts = {}) {
+    if (!activeDiff) return;
+    pct = Math.max(ZOOM_MIN_PCT, Math.min(ZOOM_MAX_PCT, Math.round(pct)));
+    if (opts.preview) {
+      if (zoomAnchor == null) captureZoomAnchor();
+      previewZoom(pct);
+      cancelZoomCommitTimer();
+      zoomCommitTimer = setTimeout(() => { zoomCommitTimer = 0; commitZoom(); }, 180);
+      return;
+    }
+    cancelZoomCommitTimer();
+    if (pct === zoomPct && zoomPreviewPct == null) { updateZoomUI(); return; }
+    if (zoomAnchor == null) captureZoomAnchor();
+    previewZoom(pct);
+    commitZoom();
+  }
+
+  function stepZoom(dir) {
+    const base = zoomPreviewPct != null ? zoomPreviewPct : zoomPct;
+    setZoomPct(base + dir);
+  }
+
+  // ± buttons: tap = 1% step; hold = repeat 1% steps with a fast preview, crisp re-render on release.
+  function bindZoomButton(btn, dir) {
+    if (!btn) return;
+    let holdTimer = 0, repeatTimer = 0, holdFired = false, ignoreClick = false;
+    const clearTimers = () => {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+      if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = 0; }
+    };
+    const endHold = () => {
+      clearTimers();
+      if (holdFired) {
+        holdFired = false;
+        ignoreClick = true;
+        commitZoom();
+      }
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      if (e && e.button !== undefined && e.button !== 0) return;
+      holdFired = false;
+      clearTimers();
+      holdTimer = setTimeout(() => {
+        holdTimer = 0;
+        const start = zoomPreviewPct != null ? zoomPreviewPct : zoomPct;
+        if (dir > 0 ? start >= ZOOM_MAX_PCT : start <= ZOOM_MIN_PCT) return;
+        holdFired = true;
+        previewZoom(start + dir);
+        repeatTimer = setInterval(() => {
+          const cur = zoomPreviewPct != null ? zoomPreviewPct : zoomPct;
+          if (dir > 0 ? cur >= ZOOM_MAX_PCT : cur <= ZOOM_MIN_PCT) { endHold(); return; }
+          previewZoom(cur + dir);
+        }, 70);
+      }, 380);
+    });
+    btn.addEventListener('pointerup', endHold);
+    btn.addEventListener('pointercancel', endHold);
+    btn.addEventListener('pointerleave', endHold);
+    btn.addEventListener('click', () => {
+      if (ignoreClick) { ignoreClick = false; return; }
+      stepZoom(dir);
+    });
+  }
+  bindZoomButton(zoomInBtn, 1);
+  bindZoomButton(zoomOutBtn, -1);
+  zoomResetBtn.addEventListener('click', () => setZoomPct(ZOOM_MIN_PCT));
+
+  // 1% slider: `input` = instant CSS preview, `change` / release / short debounce = crisp commit.
+  if (zoomSlider) {
+    zoomSlider.addEventListener('input', () => {
+      setZoomPct(parseInt(zoomSlider.value, 10) || ZOOM_MIN_PCT, { preview: true });
+    });
+    zoomSlider.addEventListener('change', () => {
+      cancelZoomCommitTimer();
+      const pct = parseInt(zoomSlider.value, 10) || ZOOM_MIN_PCT;
+      if (zoomPreviewPct == null && pct === zoomPct) { updateZoomUI(); return; }
+      if (zoomAnchor == null) captureZoomAnchor();
+      previewZoom(pct);
+      commitZoom();
+    });
+    zoomSlider.addEventListener('pointerup', () => { if (zoomPreviewPct != null) commitZoom(); });
+    zoomSlider.addEventListener('touchend', () => { if (zoomPreviewPct != null) commitZoom(); });
+  }
 
   window.addEventListener('resize', () => {
     if (views.play.classList.contains('active') && activeImg) {
+      if (zoomPreviewPct != null) commitZoom();
       const box = trayBoxSize();
       resizeBoard();
       renderBoard();
@@ -4732,11 +5022,12 @@ body.playing .bottom-nav {
   }
 
   // ---------- Pointer Drag + Tap-to-Place ----------
-  // Client coordinates → logical board coordinates (handles zoom: canvas CSS size = boardW*zoom)
+  // Client coordinates → logical board coordinates (handles zoom: canvas CSS size = boardW*zoomFactor())
   function clientToBoard(clientX, clientY) {
     const rect = boardCanvas.getBoundingClientRect();
-    const rw = rect.width || boardW * zoom || boardW || 1;
-    const rh = rect.height || boardH * zoom || boardH || 1;
+    const zf = zoomFactor();
+    const rw = rect.width || boardW * zf || boardW || 1;
+    const rh = rect.height || boardH * zf || boardH || 1;
     return { x: (clientX - rect.left) * (boardW / rw), y: (clientY - rect.top) * (boardH / rh) };
   }
 
@@ -4799,12 +5090,13 @@ body.playing .bottom-nav {
     dCtx.setTransform(1, 0, 0, 1, 0, 0);
     dCtx.clearRect(0, 0, dragCanvas.width, dragCanvas.height);
     dCtx.drawImage(bmp, 0, 0);
-    const dispW = cwCanvas * zoom;
-    const dispH = chCanvas * zoom;
+    const zf = zoomFactor();
+    const dispW = cwCanvas * zf;
+    const dispH = chCanvas * zf;
     dragCanvas.style.width = `${dispW}px`;
     dragCanvas.style.height = `${dispH}px`;
     dragCanvas.style.display = 'block';
-    dragState = { piece, cwCanvas, chCanvas, dispW, dispH, offsetY: -(cellH * zoom) * 0.55 };
+    dragState = { piece, cwCanvas, chCanvas, dispW, dispH, offsetY: -(cellH * zf) * 0.55 };
     updateDrag(clientX, clientY);
   }
 
@@ -4822,11 +5114,14 @@ body.playing .bottom-nav {
   // When zoomed on a big screen, dragging a piece near the board viewport edge pans the board so
   // far-away slots are reachable in one gesture.
   function autoScrollOnDrag(clientX, clientY) {
-    if (zoom <= 1) return false;
+    if (zoomFactor() <= 1.0001) return false;
     try {
       const r = boardScroll.getBoundingClientRect();
       if (!(r.width > 0 && r.height > 0)) return false;
-      const M = 40, SPD = 16;
+      // Only while the finger is over the board viewport itself — a drag starts in the tray below it,
+      // so the lower edge zone must not scroll the board before the piece has even reached it.
+      if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return false;
+      const M = 44, SPD = 16;
       let moved = false;
       if (clientX < r.left + M) { boardScroll.scrollLeft = Math.max(0, (boardScroll.scrollLeft || 0) - SPD); moved = true; }
       else if (clientX > r.right - M) { boardScroll.scrollLeft = (boardScroll.scrollLeft || 0) + SPD; moved = true; }
@@ -4880,7 +5175,7 @@ body.playing .bottom-nav {
       mouse: e.pointerType === 'mouse',
       moved: false,
     };
-    if (zoom > 1 && e.pointerType === 'mouse') {
+    if (zoomFactor() > 1.0001 && e.pointerType === 'mouse') {
       try { boardCanvas.setPointerCapture(e.pointerId); } catch {}
     }
   });
@@ -4889,7 +5184,7 @@ body.playing .bottom-nav {
     const dx = e.clientX - boardPress.x;
     const dy = e.clientY - boardPress.y;
     if (Math.hypot(dx, dy) > 8) boardPress.moved = true;
-    if (zoom > 1 && boardPress.mouse && boardPress.moved) {
+    if (zoomFactor() > 1.0001 && boardPress.mouse && boardPress.moved) {
       boardScroll.scrollLeft = Math.max(0, boardPress.scrollLeft - dx);
       boardScroll.scrollTop = Math.max(0, boardPress.scrollTop - dy);
     }
