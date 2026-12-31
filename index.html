@@ -130,9 +130,10 @@ body.playing .app-shell {
 .topbar {
   padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
 }
 
 .brand {
@@ -185,6 +186,82 @@ body.playing .app-shell {
   font-size: 13px;
   font-weight: 700;
   border: 1px solid color-mix(in srgb, var(--good) 28%, transparent);
+}
+
+/* Top audio toggles (효과음 · 배경음) */
+.audio-toggle-row {
+  flex: 1 0 100%;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.audio-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--panel-alt);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 1 150px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+}
+
+.audio-toggle:active {
+  transform: scale(0.96);
+}
+
+.audio-toggle.on {
+  background: var(--wood);
+  border-color: var(--wood);
+  color: #faf6ee;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.audio-toggle.off {
+  background: var(--panel-alt);
+  border-color: var(--line);
+  color: var(--ink-soft);
+  opacity: 0.78;
+  box-shadow: none;
+}
+
+.play-header .audio-toggle-row.play-audio-row {
+  flex: 1 0 100%;
+  justify-content: center;
+  gap: 8px;
+}
+
+.play-audio-row .audio-toggle {
+  border-color: rgba(250, 246, 238, 0.28);
+  background: rgba(250, 246, 238, 0.1);
+  color: #faf6ee;
+}
+
+.play-audio-row .audio-toggle.on {
+  background: #faf6ee;
+  border-color: #faf6ee;
+  color: var(--wood-dark);
+  box-shadow: none;
+}
+
+.play-audio-row .audio-toggle.off {
+  background: rgba(0, 0, 0, 0.2);
+  border-color: rgba(250, 246, 238, 0.2);
+  color: rgba(250, 246, 238, 0.7);
+  opacity: 1;
 }
 
 /* Views */
@@ -1251,6 +1328,7 @@ body.playing .bottom-nav {
 .play-header {
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -1720,6 +1798,10 @@ body.playing .bottom-nav {
       </div>
     </div>
     <div class="adfree-pill">광고 없음</div>
+    <div class="audio-toggle-row" id="homeAudioRow" role="group" aria-label="소리 설정">
+      <button class="audio-toggle on" id="sfxToggleHome" type="button" aria-pressed="true">🔊 효과음</button>
+      <button class="audio-toggle on" id="bgmToggleHome" type="button" aria-pressed="true">🎵 배경음</button>
+    </div>
   </header>
 
   <!-- Gallery View (theme by theme) -->
@@ -1856,13 +1938,16 @@ body.playing .bottom-nav {
         <div class="hud-pill" id="hudTimer">00:00</div>
       </div>
       <button class="icon-btn" id="pauseBtn" aria-label="일시정지">잠깐</button>
+      <div class="audio-toggle-row play-audio-row" role="group" aria-label="소리 설정">
+        <button class="audio-toggle on" id="sfxTogglePlay" type="button" aria-pressed="true">🔊 효과음</button>
+        <button class="audio-toggle on" id="bgmTogglePlay" type="button" aria-pressed="true">🎵 배경음</button>
+      </div>
     </div>
 
     <div class="play-tools">
       <button class="tool-btn" id="toggleHintBtn">밑그림 보기</button>
       <button class="tool-btn" id="previewBtn">원본 사진</button>
       <button class="tool-btn" id="edgeOnlyBtn">테두리 조각만</button>
-      <button class="tool-btn active" id="soundBtn">소리 켜짐</button>
       <button class="tool-btn" id="restartBtn">처음부터</button>
     </div>
 
@@ -2121,7 +2206,9 @@ body.playing .bottom-nav {
 
   const REC_PREFIX = 'jigsaw_v2_rec_';
   const PROGRESS_KEY = 'jigsaw_v2_progress';
-  const PREF_SOUND = 'jigsaw_v2_pref_sound';
+  const PREF_SFX = 'jigsaw_v2_pref_sfx';
+  const PREF_BGM = 'jigsaw_v2_pref_bgm';
+  const PREF_SOUND_LEGACY = 'jigsaw_v2_pref_sound'; // old single toggle, read once for migration
   const PREF_HINT = 'jigsaw_v2_pref_hint';
   const MIGRATED_KEY = 'jigsaw_v2_migrated';
   const OLD_ID_MAP = {
@@ -2144,7 +2231,8 @@ body.playing .bottom-nav {
   let pieces = []; // { index, r, c, placed, isEdge }
   let selectedIndex = null;
   let showHint = readPref(PREF_HINT, true);
-  let soundOn = readPref(PREF_SOUND, true);
+  let sfxOn = readPref(PREF_SFX, readPref(PREF_SOUND_LEGACY, true));
+  let bgmOn = readPref(PREF_BGM, true);
   let edgeOnly = false;
   let elapsedSec = 0;
   let timerId = null;
@@ -2155,6 +2243,12 @@ body.playing .bottom-nav {
   let cellH = 100;
   let dragState = null;
   let audioCtx = null;
+  let bgmBus = null;
+  let bgmFilter = null;
+  let bgmTimer = null;
+  let bgmStep = 0;
+  let bgmNextTime = 0;
+  let bgmActive = false;
   let pendingUnlock = false;
   let celebrateNextAction = null;
   let lockModalTheme = null;
@@ -2426,40 +2520,261 @@ body.playing .bottom-nav {
     writeProgressMap(map);
   }
 
-  // ---------- Audio (safe for older iOS WebViews without AudioContext) ----------
-  function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
-    if (!soundOn) return;
+  // ---------- Audio (Web Audio API only, no external files; safe for older iOS WebViews without AudioContext) ----------
+  const noteHz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+
+  function ensureAudio() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      const now = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      if (!AC) return null;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        try {
+          // Dedicated BGM bus: soft low-pass + fadeable gain so the loop stays gentle
+          bgmBus = audioCtx.createGain();
+          bgmBus.gain.value = 0.0001;
+          bgmFilter = audioCtx.createBiquadFilter();
+          bgmFilter.type = 'lowpass';
+          bgmFilter.frequency.value = 1600;
+          bgmFilter.Q.value = 0.4;
+          bgmBus.connect(bgmFilter);
+          bgmFilter.connect(audioCtx.destination);
+        } catch { bgmBus = null; bgmFilter = null; }
+      }
+      if (audioCtx.state === 'suspended') {
+        const resumed = audioCtx.resume();
+        if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+      }
+      return audioCtx;
+    } catch { return null; }
+  }
+
+  // One decaying voice on the SFX path (ctx.destination)
+  function playVoice(freq, opts) {
+    const ctx = audioCtx;
+    if (!ctx) return;
+    const o = opts || {};
+    const type = o.type || 'sine';
+    const vol = o.vol === undefined ? 0.08 : o.vol;
+    const delay = o.delay || 0;
+    const attack = o.attack === undefined ? 0.008 : o.attack;
+    const decay = o.decay === undefined ? 0.12 : o.decay;
+    const glideTo = o.glideTo || null;
+    try {
+      const now = ctx.currentTime + delay;
+      const end = now + Math.max(attack + 0.01, decay);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
+      if (glideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, glideTo), end);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), now + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + duration + 0.02);
+      osc.stop(end + 0.03);
     } catch {}
   }
 
-  function playSnapSound() {
-    playTone(520, 0.09, 'triangle', 0.11, 0);
-    playTone(780, 0.11, 'sine', 0.07, 0.04);
+  // Tiny filtered noise burst used as the "wood" part of the snap click
+  function playNoiseClick(vol, delay) {
+    const ctx = audioCtx;
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + (delay || 0);
+      const len = Math.max(1, Math.floor(ctx.sampleRate * 0.035));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 900;
+      bp.Q.value = 0.8;
+      const g = ctx.createGain();
+      g.gain.value = vol;
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+    } catch {}
   }
 
-  function playWinSound() {
-    playTone(523.25, 0.18, 'triangle', 0.1, 0);
-    playTone(659.25, 0.18, 'triangle', 0.1, 0.12);
-    playTone(783.99, 0.22, 'triangle', 0.1, 0.24);
-    playTone(1046.5, 0.42, 'sine', 0.12, 0.36);
+  // Correct piece placed: crisp wooden click + clear rising bell/marimba chimes (C5 -> E5 -> G5)
+  function playSnapSound() {
+    if (!sfxOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    playVoice(320, { type: 'triangle', vol: 0.13, attack: 0.003, decay: 0.055, glideTo: 150 });
+    playNoiseClick(0.05, 0);
+    playVoice(523.25, { type: 'sine', vol: 0.085, delay: 0.028, attack: 0.006, decay: 0.3 });
+    playVoice(1046.5, { type: 'sine', vol: 0.02, delay: 0.028, attack: 0.006, decay: 0.15 });
+    playVoice(659.25, { type: 'sine', vol: 0.08, delay: 0.08, attack: 0.006, decay: 0.32 });
+    playVoice(1318.5, { type: 'sine', vol: 0.017, delay: 0.08, attack: 0.006, decay: 0.15 });
+    playVoice(783.99, { type: 'sine', vol: 0.06, delay: 0.135, attack: 0.008, decay: 0.42 });
   }
+
+  // Dropped/tapped on the board but not the right spot: soft low two-tone "thuk-" (240Hz -> 180Hz)
+  function playWrong() {
+    if (!sfxOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    playVoice(240, { type: 'triangle', vol: 0.075, attack: 0.005, decay: 0.1 });
+    playVoice(180, { type: 'triangle', vol: 0.065, delay: 0.095, attack: 0.006, decay: 0.16 });
+    playVoice(120, { type: 'sine', vol: 0.04, delay: 0.095, attack: 0.006, decay: 0.18 });
+  }
+  const playWrongSound = playWrong;
+
+  // Short chime played once when the user switches SFX back on
+  function playToggleChime() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    playVoice(659.25, { type: 'sine', vol: 0.075, attack: 0.006, decay: 0.22 });
+    playVoice(880, { type: 'sine', vol: 0.07, delay: 0.07, attack: 0.006, decay: 0.3 });
+    playVoice(1318.5, { type: 'sine', vol: 0.02, delay: 0.07, attack: 0.006, decay: 0.18 });
+  }
+
+  // Puzzle complete: bright bell arpeggio + soft closing C major chord
+  function playWinSound() {
+    if (!sfxOn) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const arp = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+    arp.forEach((f, i) => {
+      playVoice(f, { type: 'triangle', vol: 0.085, delay: i * 0.12, attack: 0.008, decay: 0.34 });
+      playVoice(f * 2, { type: 'sine', vol: 0.022, delay: i * 0.12, attack: 0.006, decay: 0.2 });
+    });
+    playVoice(523.25, { type: 'sine', vol: 0.07, delay: 0.5, attack: 0.02, decay: 1.1 });
+    playVoice(659.25, { type: 'sine', vol: 0.06, delay: 0.5, attack: 0.02, decay: 1.1 });
+    playVoice(783.99, { type: 'sine', vol: 0.06, delay: 0.5, attack: 0.02, decay: 1.1 });
+    playVoice(1046.5, { type: 'sine', vol: 0.05, delay: 0.5, attack: 0.02, decay: 1.1 });
+    playVoice(1318.5, { type: 'sine', vol: 0.05, delay: 0.62, attack: 0.01, decay: 0.9 });
+    playVoice(1568, { type: 'sine', vol: 0.035, delay: 0.74, attack: 0.01, decay: 0.8 });
+  }
+
+  // ---------- Background music: gentle music-box arpeggio loop (synthesized, copyright-free) ----------
+  const BGM_BPM = 68;
+  const BGM_STEP_SEC = 60 / BGM_BPM / 2; // one eighth note (~0.44s)
+  const BGM_STEPS_PER_CHORD = 8;
+  // Cmaj7 -> Am7 -> Fmaj7 -> G7sus4 -> G7
+  const BGM_CHORDS = [
+    { bass: 48, notes: [60, 64, 67, 71, 76, 71, 67, 64] }, // Cmaj7
+    { bass: 45, notes: [57, 60, 64, 67, 72, 67, 64, 60] }, // Am7
+    { bass: 41, notes: [53, 57, 60, 64, 69, 64, 60, 57] }, // Fmaj7
+    { bass: 43, notes: [55, 60, 62, 65, 67, 65, 62, 60] }, // G7sus4
+    { bass: 43, notes: [55, 59, 62, 65, 67, 65, 62, 59] }, // G7
+  ];
+  const BGM_TOTAL_STEPS = BGM_CHORDS.length * BGM_STEPS_PER_CHORD;
+  const BGM_LOOKAHEAD_MS = 180;
+  const BGM_SCHEDULE_AHEAD = 0.55;
+  const BGM_MASTER_VOL = 0.9;
+  const BGM_FADE_IN = 0.9;
+
+  function bgmVoice(freq, time, vol, type, decay, attack) {
+    const ctx = audioCtx;
+    if (!ctx || !bgmBus) return;
+    try {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, time);
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), time + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(attack + 0.02, decay));
+      osc.connect(g);
+      g.connect(bgmBus);
+      osc.start(time);
+      osc.stop(time + Math.max(attack + 0.02, decay) + 0.05);
+    } catch {}
+  }
+
+  function bgmNote(midi, time, vol, decay) {
+    const freq = noteHz(midi);
+    bgmVoice(freq, time, vol, 'sine', decay, 0.012);          // music-box fundamental
+    bgmVoice(freq * 2, time, vol * 0.22, 'sine', decay * 0.45, 0.008); // gentle shimmer
+    bgmVoice(freq * 3, time, vol * 0.05, 'triangle', decay * 0.22, 0.006);
+  }
+
+  function bgmScheduleStep(step, time) {
+    const chordIdx = Math.floor(step / BGM_STEPS_PER_CHORD);
+    const inChord = step % BGM_STEPS_PER_CHORD;
+    const chord = BGM_CHORDS[chordIdx];
+    if (!chord) return;
+    const accent = inChord === 0 ? 1.15 : (inChord === 4 ? 0.95 : 0.78);
+    bgmNote(chord.notes[inChord], time, 0.05 * accent, 1.5);
+    if (inChord === 0) bgmNote(chord.bass, time, 0.05, 3.2);       // soft bass pad
+    if (inChord === 4) bgmNote(chord.bass + 7, time, 0.024, 2.4);  // warm fifth underneath
+  }
+
+  function bgmTick() {
+    const ctx = audioCtx;
+    if (!ctx || !bgmActive) return;
+    try {
+      if (ctx.state === 'suspended') {
+        const resumed = ctx.resume();
+        if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+      }
+      const horizon = ctx.currentTime + BGM_SCHEDULE_AHEAD;
+      let guard = 0;
+      while (bgmNextTime < horizon && guard < 16) {
+        bgmScheduleStep(bgmStep, bgmNextTime);
+        bgmStep = (bgmStep + 1) % BGM_TOTAL_STEPS;
+        bgmNextTime += BGM_STEP_SEC;
+        guard++;
+      }
+    } catch {}
+  }
+
+  function startBgm() {
+    if (!bgmOn) return;
+    try { if (document.hidden) return; } catch {}
+    const ctx = ensureAudio();
+    if (!ctx || !bgmBus) return;
+    if (!bgmActive) {
+      bgmActive = true;
+      bgmStep = 0;
+      bgmNextTime = ctx.currentTime + 0.08;
+      try {
+        const now = ctx.currentTime;
+        const cur = bgmBus.gain.value || 0.0001;
+        bgmBus.gain.cancelScheduledValues(now);
+        bgmBus.gain.setValueAtTime(Math.max(0.0001, cur), now);
+        bgmBus.gain.linearRampToValueAtTime(BGM_MASTER_VOL, now + BGM_FADE_IN);
+      } catch {}
+    }
+    bgmTick();
+    if (bgmTimer === null) bgmTimer = setInterval(bgmTick, BGM_LOOKAHEAD_MS);
+  }
+
+  function stopBgm(fade) {
+    bgmActive = false;
+    if (bgmTimer !== null) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+    const ctx = audioCtx;
+    if (ctx && bgmBus) {
+      try {
+        const now = ctx.currentTime;
+        const cur = bgmBus.gain.value || 0.0001;
+        bgmBus.gain.cancelScheduledValues(now);
+        bgmBus.gain.setValueAtTime(Math.max(0.0001, cur), now);
+        bgmBus.gain.linearRampToValueAtTime(0.0001, now + (fade === false ? 0.02 : 0.25));
+      } catch {}
+    }
+  }
+
+  // iOS Safari / Chrome autoplay policy: audio may only start after a user gesture
+  function unlockAudioOnGesture() {
+    ensureAudio();
+    if (bgmOn && !bgmActive) startBgm();
+  }
+  ['pointerdown', 'click'].forEach((evt) => {
+    document.addEventListener(evt, unlockAudioOnGesture, { capture: true, passive: true });
+  });
 
   function showToast(msg, ms = 1100) {
     snapToast.textContent = msg;
@@ -3526,6 +3841,11 @@ body.playing .bottom-nav {
     if (distN <= 0.62) {
       placePiece(piece);
     } else {
+      // Released over the board but not on its home cell -> soft wrong-placement sound
+      if (getTargetCell(clientX, adjY)) {
+        showToast('다른 자리예요. 다시 골라 보세요!');
+        playWrong();
+      }
       renderBoard();
       renderTray();
     }
@@ -3545,7 +3865,7 @@ body.playing .bottom-nav {
       placePiece(piece);
     } else {
       showToast('다른 자리예요. 다시 골라 보세요!');
-      playTone(220, 0.08, 'sine', 0.05);
+      playWrong();
     }
   });
 
@@ -3706,10 +4026,7 @@ body.playing .bottom-nav {
     const hBtn = document.getElementById('toggleHintBtn');
     hBtn.classList.toggle('active', showHint);
     hBtn.textContent = showHint ? '밑그림 켜짐' : '밑그림 끄기';
-
-    const sBtn = document.getElementById('soundBtn');
-    sBtn.classList.toggle('active', soundOn);
-    sBtn.textContent = soundOn ? '소리 켜짐' : '소리 끔';
+    updateAudioButtons();
   }
 
   document.getElementById('toggleHintBtn').addEventListener('click', () => {
@@ -3719,12 +4036,54 @@ body.playing .bottom-nav {
     renderBoard();
   });
 
-  document.getElementById('soundBtn').addEventListener('click', () => {
-    soundOn = !soundOn;
-    writePref(PREF_SOUND, soundOn);
-    updateToolButtons();
-    if (soundOn) playSnapSound();
-  });
+  // ---------- Audio toggles (효과음 / 배경음) shown on the home header and the play top bar ----------
+  const sfxToggleButtons = ['sfxToggleHome', 'sfxTogglePlay']
+    .map((id) => document.getElementById(id)).filter(Boolean);
+  const bgmToggleButtons = ['bgmToggleHome', 'bgmTogglePlay']
+    .map((id) => document.getElementById(id)).filter(Boolean);
+
+  function updateAudioButtons() {
+    sfxToggleButtons.forEach((b) => {
+      b.classList.toggle('on', sfxOn);
+      b.classList.toggle('off', !sfxOn);
+      b.classList.toggle('active', sfxOn);
+      b.setAttribute('aria-pressed', sfxOn ? 'true' : 'false');
+      b.textContent = sfxOn ? '🔊 효과음' : '🔇 효과음';
+    });
+    bgmToggleButtons.forEach((b) => {
+      b.classList.toggle('on', bgmOn);
+      b.classList.toggle('off', !bgmOn);
+      b.classList.toggle('active', bgmOn);
+      b.setAttribute('aria-pressed', bgmOn ? 'true' : 'false');
+      b.textContent = bgmOn ? '🎵 배경음' : '🔕 배경음';
+    });
+  }
+
+  function setSfxOn(next, opts) {
+    sfxOn = !!next;
+    writePref(PREF_SFX, sfxOn);
+    writePref(PREF_SOUND_LEGACY, sfxOn); // keep old key in sync
+    updateAudioButtons();
+    if (sfxOn && !(opts && opts.silent)) {
+      ensureAudio();
+      playToggleChime(); // short confirmation chime so the user hears it right away
+    }
+  }
+
+  function setBgmOn(next) {
+    bgmOn = !!next;
+    writePref(PREF_BGM, bgmOn);
+    updateAudioButtons();
+    if (bgmOn) {
+      ensureAudio();
+      startBgm();
+    } else {
+      stopBgm();
+    }
+  }
+
+  sfxToggleButtons.forEach((b) => b.addEventListener('click', () => setSfxOn(!sfxOn)));
+  bgmToggleButtons.forEach((b) => b.addEventListener('click', () => setBgmOn(!bgmOn)));
 
   document.getElementById('edgeOnlyBtn').addEventListener('click', (e) => {
     edgeOnly = !edgeOnly;
@@ -3779,14 +4138,23 @@ body.playing .bottom-nav {
     startGame(activePuzzle, activeDiff.key, null);
   });
 
-  // Save progress when leaving / hiding the page
+  // Save progress when leaving / hiding the page, and pause/resume BGM with visibility
   document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      stopBgm(false);
+    } else if (document.visibilityState === 'visible') {
+      if (bgmOn) startBgm();
+    }
     if (document.visibilityState === 'hidden' && views.play.classList.contains('active') && activeImg) {
       saveProgress();
     }
   });
   window.addEventListener('pagehide', () => {
+    stopBgm(false);
     if (views.play.classList.contains('active') && activeImg) saveProgress();
+  });
+  window.addEventListener('pageshow', () => {
+    if (bgmOn) startBgm();
   });
 
   // ---------- Init ----------
