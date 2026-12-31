@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>조각조각 직소퍼즐</title>
+<title>병영‘s 직소퍼즐</title>
 <meta name="theme-color" content="#4c3422">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="직소퍼즐">
+<meta name="apple-mobile-web-app-title" content="병영‘s 직소퍼즐">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -144,21 +144,24 @@ body.playing .app-shell {
 }
 
 .brand-mark {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
-  border-radius: 11px;
+  border-radius: 13px;
   background: var(--wood);
   border: 2px solid var(--wood-light);
   display: grid;
   place-items: center;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
 }
 
-.brand-mark svg {
-  width: 24px;
-  height: 24px;
-  fill: #f7efe2;
+.brand-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 11px;
 }
 
 .brand-title {
@@ -236,6 +239,33 @@ body.playing .app-shell {
   color: var(--ink-soft);
   opacity: 0.78;
   box-shadow: none;
+}
+
+/* Small settings gear at the end of the audio toggle row */
+.settings-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-alt);
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.settings-btn:active {
+  transform: scale(0.94);
+  background: var(--panel);
 }
 
 .play-header .audio-toggle-row.play-audio-row {
@@ -1773,9 +1803,59 @@ body.playing .bottom-nav {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 90;
+  z-index: 130;
   max-width: 90vw;
   text-align: center;
+}
+
+/* Settings / backup modal */
+.settings-card {
+  max-width: 400px;
+}
+
+.backup-summary {
+  background: var(--panel-alt);
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+}
+
+.backup-summary-main {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.backup-summary-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.backup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.backup-actions .btn {
+  width: 100%;
+}
+
+.backup-msg {
+  min-height: 20px;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--good);
+  word-break: keep-all;
+}
+
+.backup-msg.err {
+  color: var(--badge-hard);
 }
 
 .snap-toast.show {
@@ -1789,18 +1869,19 @@ body.playing .bottom-nav {
   <!-- Main Header (shown outside play view) -->
   <header class="topbar" id="mainHeader">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M10.5 3a2 2 0 1 1 3 1.73V6h4.5a1 1 0 0 1 1 1v4.5h-1.27a2 2 0 1 0 0 3H19V19a1 1 0 0 1-1 1h-4.5v-1.27a2 2 0 1 0-3 0V20H6a1 1 0 0 1-1-1v-4.5h1.27a2 2 0 1 0 0-3H5V7a1 1 0 0 1 1-1h4.5V4.73A2 2 0 0 1 10.5 3z"/></svg>
+      <div class="brand-mark">
+        <img class="brand-logo" src="logo.png" alt="병영‘s 직소퍼즐 로고">
       </div>
       <div>
-        <h1 class="brand-title">조각조각 직소퍼즐</h1>
+        <h1 class="brand-title">병영‘s 직소퍼즐</h1>
         <p class="brand-sub">눈이 편한 나무 테이블 · 기록 자동 저장</p>
       </div>
     </div>
     <div class="adfree-pill">광고 없음</div>
-    <div class="audio-toggle-row" id="homeAudioRow" role="group" aria-label="소리 설정">
+    <div class="audio-toggle-row" id="homeAudioRow" role="group" aria-label="소리와 설정">
       <button class="audio-toggle on" id="sfxToggleHome" type="button" aria-pressed="true">🔊 효과음</button>
       <button class="audio-toggle on" id="bgmToggleHome" type="button" aria-pressed="true">🎵 배경음</button>
+      <button class="settings-btn" id="openSettingsBtn" type="button" aria-label="설정" title="설정">⚙️</button>
     </div>
   </header>
 
@@ -2102,6 +2183,26 @@ body.playing .bottom-nav {
     <div class="modal-actions" style="margin-top:12px;">
       <button class="btn btn-ghost" id="celebrateLaterBtn">나중에</button>
     </div>
+  </div>
+</div>
+
+<!-- Settings / Backup Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-card settings-card">
+    <div class="lock-modal-icon" aria-hidden="true">⚙️</div>
+    <h3 class="modal-title">설정</h3>
+    <p class="modal-sub">날짜가 바뀌어도 진행 상황과 완료 기록은 자동으로 저장돼요. 휴대폰을 바꿀 때나 보관용으로 백업 파일을 저장해 두세요.</p>
+    <div class="backup-summary">
+      <div class="backup-summary-main" id="backupSummary">완료 기록 0건 · 진행 중 0건</div>
+      <div class="backup-summary-sub" id="backupSummarySub">클리어한 그림 0 / 36장</div>
+    </div>
+    <div class="backup-actions">
+      <button class="btn btn-primary" id="exportBackupBtn" type="button">📤 백업 파일 저장</button>
+      <button class="btn btn-wood" id="importBackupBtn" type="button">📥 백업 파일 불러오기</button>
+      <input type="file" id="importBackupInput" accept=".json,application/json" hidden>
+    </div>
+    <p class="backup-msg" id="backupMsg" role="status" aria-live="polite"></p>
+    <button class="btn btn-ghost" style="width:100%;" id="settingsCloseBtn" type="button">닫기</button>
   </div>
 </div>
 
@@ -3358,6 +3459,309 @@ body.playing .bottom-nav {
       b.classList.toggle('active', b === btn);
     });
     renderRecords();
+  });
+
+  // ---------- Settings · Backup (내보내기 / 불러오기) ----------
+  const BACKUP_APP = 'byungyoung-jigsaw-puzzle';
+  const BACKUP_VERSION = 1;
+  const settingsModal = document.getElementById('settingsModal');
+  const settingsCloseBtn = document.getElementById('settingsCloseBtn');
+  const openSettingsBtn = document.getElementById('openSettingsBtn');
+  const exportBackupBtn = document.getElementById('exportBackupBtn');
+  const importBackupBtn = document.getElementById('importBackupBtn');
+  const importBackupInput = document.getElementById('importBackupInput');
+  const backupSummary = document.getElementById('backupSummary');
+  const backupSummarySub = document.getElementById('backupSummarySub');
+  const backupMsg = document.getElementById('backupMsg');
+
+  function setBackupMsg(text, kind) {
+    backupMsg.textContent = text || '';
+    backupMsg.classList.toggle('err', kind === 'err');
+  }
+
+  function updateBackupSummary() {
+    const records = getRecords();
+    const cleared = getClearedSet(records);
+    backupSummary.textContent = `완료 기록 ${records.length}건 · 진행 중 ${getInProgressList().length}건`;
+    backupSummarySub.textContent = `클리어한 그림 ${cleared.size} / ${ALL_PUZZLES.length}장`;
+  }
+
+  function refreshAfterRestore() {
+    renderGallery();
+    renderThemes();
+    renderProgress();
+    renderRecords();
+    renderNavBadge();
+    updateBackupSummary();
+  }
+
+  function buildBackupPayload() {
+    const records = getRecords().map(r => ({
+      puzzleId: r.puzzleId,
+      diff: r.diff,
+      seconds: Math.max(1, Math.round(r.seconds)),
+      completedAt: r.completedAt,
+    }));
+    const progress = {};
+    const map = readProgressMap();
+    for (const key of Object.keys(map)) {
+      const e = normalizeEntry(map[key]);
+      if (e) progress[progressKey(e.puzzleId, e.diff)] = e;
+    }
+    return {
+      app: BACKUP_APP,
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      records,
+      progress,
+      prefs: { sfx: sfxOn, bgm: bgmOn, hint: showHint },
+    };
+  }
+
+  function makeBackupFilename(now) {
+    const d = now || new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `byungyoung-puzzle-backup-${y}-${m}-${day}.json`;
+  }
+
+  function exportBackup() {
+    try {
+      const payload = buildBackupPayload();
+      const filename = makeBackupFilename();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 4000);
+      setBackupMsg(`📤 ${filename} 파일을 저장했어요.`, 'ok');
+      showToast('백업 파일을 저장했어요!', 1600);
+    } catch {
+      setBackupMsg('백업 파일을 만들지 못했어요. 잠시 후 다시 시도해 주세요. 기존 기록은 그대로예요.', 'err');
+    }
+  }
+
+  function isValidBackupRecord(r) {
+    if (!r || typeof r !== 'object') return false;
+    if (typeof r.puzzleId !== 'string' || !PUZZLE_BY_ID.has(r.puzzleId)) return false;
+    if (typeof r.diff !== 'string' || !DIFFS[r.diff]) return false;
+    if (typeof r.seconds !== 'number' || !Number.isFinite(r.seconds) || r.seconds <= 0) return false;
+    if (typeof r.completedAt !== 'string' || !Number.isFinite(Date.parse(r.completedAt))) return false;
+    return true;
+  }
+
+  // Validates a parsed backup and plans the merge — never touches localStorage.
+  function planRestore(data) {
+    const badShape = '백업 파일 내용을 읽을 수 없어요. 병영‘s 직소퍼즐에서 저장한 JSON 백업 파일인지 확인해 주세요. 기존 기록은 그대로 두었어요.';
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, error: badShape };
+    if (data.app !== undefined && data.app !== BACKUP_APP) {
+      return { ok: false, error: '다른 앱의 백업 파일 같아요. 병영‘s 직소퍼즐에서 저장한 백업 파일을 골라 주세요. 기존 기록은 그대로 두었어요.' };
+    }
+    if (data.records === undefined && data.progress === undefined && data.prefs === undefined) return { ok: false, error: badShape };
+
+    const records = [];
+    if (data.records !== undefined) {
+      if (!Array.isArray(data.records)) {
+        return { ok: false, error: '백업 파일의 완료 기록 형식이 올바르지 않아요. 기존 기록은 그대로 두었어요.' };
+      }
+      for (const r of data.records) {
+        if (!isValidBackupRecord(r)) continue;
+        records.push({
+          puzzleId: r.puzzleId,
+          diff: r.diff,
+          seconds: Math.max(1, Math.round(r.seconds)),
+          completedAt: new Date(Date.parse(r.completedAt)).toISOString(),
+        });
+      }
+    }
+
+    const progressEntries = [];
+    if (data.progress !== undefined) {
+      if (!data.progress || typeof data.progress !== 'object' || Array.isArray(data.progress)) {
+        return { ok: false, error: '백업 파일의 진행 중 기록 형식이 올바르지 않아요. 기존 기록은 그대로 두었어요.' };
+      }
+      for (const key of Object.keys(data.progress)) {
+        const e = normalizeEntry(data.progress[key]);
+        if (e) progressEntries.push(e);
+      }
+    }
+
+    const prefs = {};
+    if (data.prefs !== undefined) {
+      if (!data.prefs || typeof data.prefs !== 'object' || Array.isArray(data.prefs)) {
+        return { ok: false, error: '백업 파일의 설정 형식이 올바르지 않아요. 기존 기록은 그대로 두었어요.' };
+      }
+      if (typeof data.prefs.sfx === 'boolean') prefs.sfx = data.prefs.sfx;
+      if (typeof data.prefs.bgm === 'boolean') prefs.bgm = data.prefs.bgm;
+      if (typeof data.prefs.hint === 'boolean') prefs.hint = data.prefs.hint;
+    }
+
+    if (records.length === 0 && progressEntries.length === 0 && Object.keys(prefs).length === 0) {
+      return { ok: false, error: '불러올 기록이 없어요. 백업 파일이 비어 있거나 내용이 손상됐어요. 기존 기록은 그대로 두었어요.' };
+    }
+    return { ok: true, records, progressEntries, prefs };
+  }
+
+  function isBetterProgress(incoming, current) {
+    const a = incoming.placedIndices.length;
+    const b = current.placedIndices.length;
+    if (a !== b) return a > b;
+    return String(incoming.updatedAt || '').localeCompare(String(current.updatedAt || '')) > 0;
+  }
+
+  function applyRestore(plan) {
+    // 1) 완료 기록: 같은 퍼즐·난이도·완성 시각이면 더 빠른(좋은) 기록을 남겨요.
+    const existing = new Map();
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(REC_PREFIX)) continue;
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (isValidBackupRecord(item)) {
+            existing.set(k, {
+              puzzleId: item.puzzleId,
+              diff: item.diff,
+              seconds: Math.max(1, Math.round(item.seconds)),
+              completedAt: item.completedAt,
+            });
+          }
+        } catch {}
+      }
+    } catch {}
+
+    const merged = new Map();
+    for (const rec of plan.records) {
+      const ts = Date.parse(rec.completedAt);
+      const key = `${REC_PREFIX}${rec.puzzleId}_${rec.diff}_${ts}`;
+      const prev = merged.get(key) || existing.get(key);
+      if (!prev || rec.seconds < prev.seconds) merged.set(key, rec);
+    }
+    const recordWrites = [];
+    let addedRecords = 0;
+    let improvedRecords = 0;
+    for (const [key, rec] of merged) {
+      const base = existing.get(key);
+      if (!base) { recordWrites.push([key, rec]); addedRecords++; }
+      else if (rec.seconds < base.seconds) { recordWrites.push([key, rec]); improvedRecords++; }
+    }
+
+    // 2) 진행 중: 같은 퍼즐·난이도면 더 많이 맞춘(동률이면 더 최신) 기록을 남겨요.
+    const progressMap = readProgressMap();
+    const progressBefore = JSON.stringify(progressMap);
+    let addedProgress = 0;
+    let updatedProgress = 0;
+    for (const entry of plan.progressEntries) {
+      const key = progressKey(entry.puzzleId, entry.diff);
+      const cur = normalizeEntry(progressMap[key]);
+      if (!cur) { progressMap[key] = entry; addedProgress++; }
+      else if (isBetterProgress(entry, cur)) { progressMap[key] = entry; updatedProgress++; }
+    }
+    const progressChanged = JSON.stringify(progressMap) !== progressBefore;
+
+    // 3) 적용 (검증이 끝난 뒤에만 기록을 건드려요.)
+    let writeFailed = false;
+    for (const [key, rec] of recordWrites) {
+      try {
+        localStorage.setItem(key, JSON.stringify({
+          puzzleId: rec.puzzleId, diff: rec.diff, seconds: rec.seconds, completedAt: rec.completedAt,
+        }));
+      } catch { writeFailed = true; }
+    }
+    if (progressChanged) {
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressMap)); } catch { writeFailed = true; }
+    }
+
+    let prefsApplied = 0;
+    if (typeof plan.prefs.sfx === 'boolean') { setSfxOn(plan.prefs.sfx, { silent: true }); prefsApplied++; }
+    if (typeof plan.prefs.bgm === 'boolean') { setBgmOn(plan.prefs.bgm); prefsApplied++; }
+    if (typeof plan.prefs.hint === 'boolean') {
+      showHint = plan.prefs.hint;
+      writePref(PREF_HINT, showHint);
+      updateToolButtons();
+      prefsApplied++;
+    }
+
+    return { addedRecords, improvedRecords, addedProgress, updatedProgress, prefsApplied, writeFailed };
+  }
+
+  function handleBackupText(text) {
+    let data;
+    try {
+      data = JSON.parse(String(text).replace(/^\uFEFF/, ''));
+    } catch {
+      setBackupMsg('백업 파일을 읽을 수 없어요. JSON 형식이 맞는지 확인해 주세요. 기존 기록은 그대로 두었어요.', 'err');
+      return false;
+    }
+    const plan = planRestore(data);
+    if (!plan.ok) {
+      setBackupMsg(plan.error, 'err');
+      return false;
+    }
+    let res;
+    try {
+      res = applyRestore(plan);
+    } catch {
+      setBackupMsg('백업 파일을 불러오지 못했어요. 기존 기록은 그대로 두었어요.', 'err');
+      return false;
+    }
+    refreshAfterRestore();
+    if (res.writeFailed) {
+      setBackupMsg('저장 공간이 부족해 일부 기록을 저장하지 못했어요. 사파리/브라우저 저장 공간을 확인해 주세요.', 'err');
+      return false;
+    }
+    const totalRecords = getRecords().length;
+    const totalProgress = getInProgressList().length;
+    setBackupMsg(`✅ 백업 기록을 불러왔어요! (완료 기록 ${totalRecords}건 · 진행 중 ${totalProgress}건)`, 'ok');
+    showToast('백업 기록을 불러왔어요!', 1800);
+    return true;
+  }
+
+  openSettingsBtn.addEventListener('click', () => {
+    updateBackupSummary();
+    setBackupMsg('', 'ok');
+    settingsModal.classList.add('open');
+  });
+  settingsCloseBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
+  settingsModal.addEventListener('click', (e) => {
+    if (e.target === settingsModal) settingsModal.classList.remove('open');
+  });
+  exportBackupBtn.addEventListener('click', exportBackup);
+  importBackupBtn.addEventListener('click', () => {
+    importBackupInput.value = '';
+    importBackupInput.click();
+  });
+  importBackupInput.addEventListener('change', () => {
+    const file = importBackupInput.files && importBackupInput.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      setBackupMsg('파일이 너무 커서 불러올 수 없어요. 백업 파일인지 확인해 주세요. 기존 기록은 그대로 두었어요.', 'err');
+      importBackupInput.value = '';
+      return;
+    }
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { handleBackupText(reader.result); } catch {
+          setBackupMsg('백업 파일을 불러오지 못했어요. 기존 기록은 그대로 두었어요.', 'err');
+        }
+        importBackupInput.value = '';
+      };
+      reader.onerror = () => {
+        setBackupMsg('파일을 읽지 못했어요. 다시 시도해 주세요. 기존 기록은 그대로 두었어요.', 'err');
+        importBackupInput.value = '';
+      };
+      reader.readAsText(file);
+    } catch {
+      setBackupMsg('파일을 읽지 못했어요. 다시 시도해 주세요. 기존 기록은 그대로 두었어요.', 'err');
+      importBackupInput.value = '';
+    }
   });
 
   // ---------- Difficulty Modal ----------
